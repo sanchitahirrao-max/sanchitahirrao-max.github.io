@@ -21,9 +21,10 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Update portfolio links for root Pages URL
+      - name: Update portfolio links and social previews
         run: |
           python3 - <<'PY'
+          import re
           from pathlib import Path
           old = b"https://sanchitahirrao-max.github.io/product-by-sanchit/"
           new = b"https://sanchitahirrao-max.github.io/"
@@ -31,6 +32,25 @@ jobs:
               contents = page.read_bytes()
               if old in contents:
                   page.write_bytes(contents.replace(old, new))
+          home = Path("index.html")
+          contents = home.read_bytes()
+          if b'property="og:title"' not in contents:
+              tags = b'''
+          <meta property="og:type" content="website">
+          <meta property="og:title" content="Product by Sanchit | Product Management &amp; AI Portfolio">
+          <meta property="og:description" content="Explore Sanchit Ahirrao's interactive product prototypes in enterprise SaaS, AI, customer experience and consumer products.">
+          <meta property="og:url" content="https://sanchitahirrao-max.github.io/">
+          <meta property="og:image" content="https://sanchitahirrao-max.github.io/assets/previews/tandem.png">
+          <meta property="og:image:type" content="image/png">
+          <meta property="og:image:width" content="1440">
+          <meta property="og:image:height" content="1000">
+          <meta property="og:image:alt" content="AI Agent Assist, an interactive portfolio project by Sanchit Ahirrao">
+          <link rel="canonical" href="https://sanchitahirrao-max.github.io/">
+          '''
+              updated, count = re.subn(rb"<head(?:\s[^>]*)?>", lambda m: m.group(0) + tags, contents, count=1, flags=re.I)
+              if count != 1:
+                  raise RuntimeError("Homepage head element not found")
+              home.write_bytes(updated)
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
