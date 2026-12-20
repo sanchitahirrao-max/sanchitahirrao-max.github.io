@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --tandem-background: #F1F7FC;
+  --tandem-surface: #ffffff;
+  --tandem-ink: #21383b;
+  --tandem-muted: #677d7e;
+  --tandem-accent: #126c68;
+  --tandem-soft: #E6F1FB;
+  --tandem-line: #D5E3EF;
+  font-family: 'Avenir Next', Avenir, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--tandem-ink);
+  background: var(--tandem-background);
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--tandem-background); -webkit-font-smoothing: antialiased; }
+#root { min-height: 100vh; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), summary { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .6; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #389c8e !important; outline-offset: 3px; }
+a { color: var(--tandem-accent); text-underline-offset: 4px; }
+.tandem-app { min-height: 100vh; font-size: 15px; line-height: 1.6; }
+.tandem-app h1, .tandem-app h2, .tandem-app h3, .tandem-app p { margin: 0; }
+.tandem-topbar { min-height: 86px; padding: 20px clamp(20px, 5vw, 72px); border-bottom: 1px solid var(--tandem-line); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; background: #F7FAFF; }
+.tandem-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--tandem-ink); font-size: 28px; letter-spacing: -1.1px; font-weight: 750; }
+.tandem-topbar nav { display: flex; gap: 27px; flex-wrap: wrap; font-size: 13px; }
+.tandem-topbar nav a { color: var(--tandem-muted); text-decoration: none; }
+.tandem-topbar nav a:hover { color: var(--tandem-accent); text-decoration: underline; }
+.tandem-presence { display: flex; gap: 8px; align-items: center; color: var(--tandem-accent); font-size: 12px; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tandem-accent); }
+.live-dot.is-live { box-shadow: 0 0 0 4px var(--tandem-soft); }
+.tandem-canvas { width: min(100% - 48px, 1040px); margin: auto; padding: 38px 0 26px; }
+.tandem-session-header { display: flex; align-items: center; justify-content: space-between; gap: 22px; margin-bottom: 24px; }
+.tandem-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 650; color: var(--tandem-muted); }
+.tandem-session-header h1 { font-size: clamp(25px, 3vw, 34px); font-weight: 650; letter-spacing: -1px; line-height: 1.25; margin: 9px 0; }
+.tandem-session-detail { font-size: 13px; color: var(--tandem-muted); }
+.tandem-session-status { display: flex; align-items: center; gap: 19px; color: var(--tandem-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tandem-avatar { display: inline-flex; align-items: center; justify-content: center; height: 36px; width: 36px; flex-shrink: 0; border-radius: 50%; background: var(--tandem-soft); color: var(--tandem-accent); font-size: 11px; font-weight: 650; }
+.tandem-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 0 23px; border-bottom: 1px solid var(--tandem-line); }
+.tandem-toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.tandem-toolbar button, .tandem-toolbar select { min-height: 40px; border-radius: 14px !important; }
+.tandem-button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--tandem-line); border-radius: 14px; padding: 9px 16px; background: var(--tandem-surface); color: var(--tandem-ink); font-size: 13px; font-weight: 550; min-height: 40px; gap: 6px; transition: background .15s, border-color .15s; }
+.tandem-button:hover { background: var(--tandem-soft); border-color: #ABC8E0; }
+.tandem-primary, .tandem-button.is-selected { background: var(--tandem-accent); border-color: var(--tandem-accent); color: white; }
+.tandem-primary:hover, .tandem-button.is-selected:hover { background: #0f5b57; }
+.tandem-conversation-section { scroll-margin-top: 24px; }
+.tandem-transcript { padding: 28px 6px 28px 0; display: grid; gap: 21px; max-height: 480px; overflow-y: auto; overscroll-behavior: contain; }
+.tandem-welcome { padding: 30px 18px 38px; max-width: 660px; margin: auto; text-align: center; }
+.tandem-welcome-mark { display: inline-flex; background: var(--tandem-soft); border-radius: 24px; padding: 17px; margin-bottom: 20px; }
+.tandem-welcome h2 { font-size: 25px; font-weight: 600; letter-spacing: -.6px; margin-bottom: 12px; }
+.tandem-welcome p { color: var(--tandem-muted); max-width: 540px; margin: auto; }
+.tandem-welcome-features { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 24px 0; font-size: 12px; color: var(--tandem-accent); }
+.tandem-welcome-hint { font-size: 12px; }
+.tandem-turn { display: flex; align-items: flex-start; gap: 13px; }
+.tandem-turn.is-representative { justify-content: flex-end; }
+.tandem-bubble { max-width: 83%; min-width: 0; padding: 16px 20px; border: 1px solid var(--tandem-line); border-radius: 0 20px 20px 20px; background: var(--tandem-surface); }
+.is-representative .tandem-bubble { background: var(--tandem-soft); border-color: transparent; border-radius: 20px 0 20px 20px; }
+.tandem-bubble-meta { color: var(--tandem-muted); font-size: 11px; display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 7px; }
+.tandem-bubble p { font-size: 15px; overflow-wrap: anywhere; }
+.tandem-bubble .is-partial { opacity: .7; font-style: italic; }
+.is-translation .tandem-bubble { background: #fff9e9; border-color: #ebdec1; }
+.tandem-sentiment { display: inline-flex; gap: 5px; border-radius: 12px; padding: 2px 8px; font-size: 11px; margin-top: 10px; }
+.tandem-sentiment-details { border-top: 1px solid var(--tandem-line); padding-top: 15px; color: var(--tandem-muted); font-size: 12px; }
+.tandem-assist-shelf { scroll-margin-top: 24px; background: var(--tandem-surface); border: 1px solid var(--tandem-line); border-radius: 22px; padding: 25px; }
+.tandem-shelf-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 19px; }
+.tandem-shelf-heading h2 { font-size: 22px; font-weight: 600; letter-spacing: -.6px; margin-top: 6px; }
+.tandem-shelf-note { font-size: 11px; color: var(--tandem-muted); }
+.tandem-tools { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 20px; border-bottom: 1px solid var(--tandem-line); margin-bottom: 21px; }
+.tandem-guidance-empty { display: flex; align-items: flex-start; gap: 17px; flex-wrap: wrap; padding: 8px 0 24px; }
+.tandem-guidance-empty h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.tandem-guidance-empty p { color: var(--tandem-muted); font-size: 13px; max-width: 510px; }
+.tandem-guidance-empty a { font-size: 12px; margin-left: auto; }
+.tandem-guidance-section { padding: 17px 0; }
+.tandem-guidance-section h3, .tandem-inline-summary h3 { font-size: 16px; font-weight: 600; margin-bottom: 13px; }
+.tandem-replies, .tandem-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.tandem-reply-card { background: #F7FAFF; padding: 19px; border: 1px solid var(--tandem-line); border-radius: 16px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.tandem-reply-text { font-size: 14px; line-height: 1.65; }
+.tandem-reply-footer { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.tandem-reply-footer a { font-size: 11px; overflow-wrap: anywhere; }
+.tandem-related-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tandem-related-case { background: var(--tandem-surface); border: 1px solid var(--tandem-line); border-radius: 14px; padding: 14px; text-align: left; display: flex; flex-direction: column; gap: 8px; color: var(--tandem-ink); min-width: 0; }
+.tandem-related-case:hover { background: var(--tandem-soft); }
+.tandem-related-case span { color: var(--tandem-muted); font-size: 11px; }
+.tandem-related-case strong { font-size: 13px; font-weight: 550; }
+.tandem-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tandem-text-button { background: none; border: 0; color: var(--tandem-accent); padding: 3px 0; font-size: 12px; }
+.tandem-inline-summary { border-top: 1px solid var(--tandem-line); margin-top: 17px; padding-top: 20px; }
+.tandem-export-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--tandem-line); margin-top: 20px; padding-top: 20px; color: var(--tandem-muted); font-size: 12px; }
+.tandem-tool-view { display: flex; flex-direction: column; min-height: 440px; max-width: 840px; margin: auto; overflow: visible; }
+.tandem-tool-view input, .tandem-tool-view textarea { min-width: 0; border-radius: 12px !important; }
+.tandem-tool-view button { max-width: 100%; }
+.tandem-case-confirmation { background: var(--tandem-soft); padding: 16px; border-radius: 16px; margin-bottom: 20px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+.tandem-footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 26px; color: var(--tandem-muted); font-size: 11px; }
+@media (max-width: 760px) {
+  .tandem-topbar { padding: 18px 24px; gap: 15px; }
+  .tandem-topbar nav { gap: 17px; }
+  .tandem-presence { width: 100%; }
+  .tandem-canvas { width: calc(100% - 36px); padding-top: 26px; }
+  .tandem-replies, .tandem-actions { grid-template-columns: 1fr; }
+  .tandem-related-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tandem-assist-shelf { padding: 19px; }
+  .tandem-toolbar { gap: 15px; }
+  .tandem-session-status { gap: 10px; }
+  .tandem-guidance-empty a { margin-left: 47px; }
+}
+@media (max-width: 420px) {
+  .tandem-topbar { padding: 18px; }
+  .tandem-topbar nav { width: 100%; font-size: 12px; gap: 17px; }
+  .tandem-session-header { align-items: flex-start; }
+  .tandem-session-status { flex-direction: column-reverse; }
+  .tandem-turn > .tandem-avatar { display: none; }
+  .tandem-bubble { max-width: 100%; padding: 14px 16px; }
+  .tandem-related-cases { grid-template-columns: 1fr; }
+  .tandem-tools { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .tandem-tools button { padding: 8px; }
+  .tandem-guidance-empty a { margin-left: 0; }
+  .tandem-button, .tandem-toolbar button, .tandem-toolbar select { min-height: 44px; }
+  input, textarea, select { font-size: 16px !important; }
+  .tandem-tool-view { min-height: 540px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ── Message enter animation ─────────────────────────────────
+   TranscriptMessage starts invisible (msg-card). After mount
+   React adds msg-visible → CSS transition plays once.
+────────────────────────────────────────────────────────────── */
+.msg-card {
+  width: 100%;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+}
+.msg-card.msg-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Sentiment badge fade-in ─────────────────────────────────
+   Delayed so it appears after the bubble has finished sliding in.
+────────────────────────────────────────────────────────────── */
+@keyframes sentimentIn {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1);   }
+}
+.sentiment-badge {
+  animation: sentimentIn 0.25s ease-out 0.3s both;
+}
+
+/* ── Thin application-style scrollbar ────────────────────────────────*/
+::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D5E3EF; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #677D7E; }
+
+/* Hide scrollbar on nav bars that scroll horizontally */
+.nav-scroll::-webkit-scrollbar { display: none; }
+
+/* ── Shimmer for skeleton loading ───────────────────────────*/
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Smart reply card entrance ──────────────────────────────*/
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* ── Skeleton pulse for loading state ───────────────────────*/
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+/* ── Bounce dots for live transcription ─────────────────────*/
+
+/* ── Cases tab slide-in ──────────────────────────────────────*/
+@keyframes slideInFromRight {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Spinner for loading states ──────────────────────────────*/
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

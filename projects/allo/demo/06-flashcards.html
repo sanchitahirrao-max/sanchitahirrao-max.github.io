@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Allo — Flashcards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:          #F5F5F7;
+      --surface:     #FFFFFF;
+      --surface-alt: #F0F0F3;
+      --ink:         #0A0A0A;
+      --ink-2:       #6B6B6B;
+      --ink-3:       #ABABAB;
+      --ink-inv:     #FFFFFF;
+      --black:       #141414;
+      --divider:     #EBEBEB;
+      --tile-blue:   #DCEEFB;
+      --tile-blue-ink: #1A5FA8;
+      --tile-green:  #D8F5E8;
+      --tile-green-ink: #1A6B45;
+      --tile-yellow: #FEF7D0;
+      --tile-yellow-ink: #A07A10;
+      --tile-pink:   #FDE8EF;
+      --tile-pink-ink: #B03060;
+      --tile-orange: #FEEBD0;
+      --tile-orange-ink: #B05A10;
+      --maple:       #F59E0B;
+      --coral:       #F43F5E;
+      --success:     #10B981;
+
+      --r-sm:  10px; --r-md: 16px; --r-lg: 20px;
+      --r-xl:  24px; --r-2xl: 32px; --r-full: 9999px;
+
+      --sh-card:  0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --sh-float: 0 4px 16px rgba(0,0,0,0.09), 0 1px 4px rgba(0,0,0,0.05);
+      --sh-lift:  0 20px 60px rgba(0,0,0,0.18), 0 6px 20px rgba(0,0,0,0.10);
+      --sh-fab:   0 4px 20px rgba(20,20,20,0.28), 0 2px 6px rgba(20,20,20,0.15);
+
+      --spring:   cubic-bezier(0.34,1.56,0.64,1);
+      --ease-out: cubic-bezier(0.16,1,0.30,1);
+      --font: 'Roboto', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      font-family: var(--font);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .shell {
+      width: 100%; max-width: 430px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Status bar ──────────────────────────────────────────────── */
+    .status-bar {
+      background: var(--surface);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px 0;
+      font-size: 15px; font-weight: 600; color: var(--ink);
+      flex-shrink: 0; z-index: 10;
+    }
+    .status-icons { display: flex; gap: 6px; align-items: center; }
+    .status-icons svg { width: 16px; height: 16px; }
+
+    /* ── Top nav ─────────────────────────────────────────────────── */
+    .top-nav {
+      background: var(--surface);
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 16px 14px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--surface-alt); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: transform 150ms var(--spring), background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .icon-btn:active { transform: scale(0.88); }
+    .icon-btn svg { width: 18px; height: 18px; color: var(--ink-2); }
+    .nav-center { flex: 1; text-align: center; }
+    .nav-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .nav-sub   { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+
+    /* ── Progress section ────────────────────────────────────────── */
+    .progress-section {
+      background: var(--surface);
+      padding: 0 20px 16px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--divider);
+    }
+    .prog-bar-wrap {
+      height: 6px; background: var(--divider);
+      border-radius: var(--r-full); overflow: hidden; margin-bottom: 8px;
+      position: relative;
+    }
+    .prog-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--black) 0%, #3A3A5C 100%);
+      border-radius: var(--r-full);
+      transition: width 500ms var(--ease-out);
+      width: 0%;
+      position: relative;
+    }
+    /* Shimmer on progress bar */
+    .prog-bar-fill::after {
+      content: '';
+      position: absolute; top: 0; right: 0; bottom: 0; width: 40px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      animation: shimmer 1.6s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0%   { transform: translateX(-40px); opacity: 0; }
+      40%  { opacity: 1; }
+      100% { transform: translateX(40px); opacity: 0; }
+    }
+    .prog-meta {
+      display: flex; justify-content: space-between;
+      font-size: 12px; font-weight: 600; color: var(--ink-3);
+      margin-bottom: 12px;
+    }
+    .prog-meta .learned-count { color: var(--success); font-weight: 700; }
+
+    /* Filter pills */
+    .filter-row { display: flex; gap: 6px; }
+    .f-pill {
+      flex: 1; height: 32px;
+      border-radius: var(--r-full);
+      border: 1.5px solid var(--divider);
+      background: var(--surface);
+      font-family: var(--font); font-size: 12px; font-weight: 700;
+      color: var(--ink-3); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 150ms ease, color 150ms ease,
+                  border-color 150ms ease, transform 130ms var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .f-pill:active { transform: scale(0.94); }
+    .f-pill.active {
+      background: var(--black); color: var(--ink-inv);
+      border-color: var(--black);
+    }
+
+    /* ── Card arena ──────────────────────────────────────────────── */
+    .card-arena {
+      flex: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 16px 20px 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ambient glow behind card — changes per card colour */
+    .card-arena::before {
+      content: '';
+      position: absolute;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: var(--glow-color, rgba(26,95,168,0.12));
+      filter: blur(60px);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -55%);
+      pointer-events: none;
+      transition: background 600ms ease;
+      z-index: 0;
+    }
+
+    /* Stack shadow cards */
+    .stack-ghost {
+      position: absolute;
+      width: calc(100% - 60px); max-width: 360px;
+      height: 430px;
+      border-radius: var(--r-2xl);
+      pointer-events: none;
+    }
+    .stack-ghost-1 {
+      background: linear-gradient(145deg, #f0f0f8, #e8e8f4);
+      transform: translateY(10px) scale(0.96);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      opacity: 0.7;
+      z-index: 1;
+    }
+    .stack-ghost-2 {
+      background: linear-gradient(145deg, #e8e8f4, #e0e0ee);
+      transform: translateY(20px) scale(0.92);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.05);
+      opacity: 0.4;
+      z-index: 0;
+    }
+
+    /* ── Flashcard ───────────────────────────────────────────────── */
+    .flashcard-wrap {
+      width: 100%; max-width: 380px;
+      perspective: 1400px;
+      position: relative; z-index: 2;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .flashcard {
+      width: 100%; min-height: 430px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 380ms cubic-bezier(0.34,1.10,0.64,1);
+      will-change: transform;
+      border-radius: var(--r-2xl);
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .flashcard.dragging { transition: none; }
+
+    /* Card face shared */
+    .card-face {
+      position: absolute; inset: 0;
+      border-radius: var(--r-2xl);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: var(--sh-lift);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+
+    /* ══ FRONT FACE ════════════════════════════════════════════════ */
+    .card-front {
+      padding: 22px;
+    }
+    /* Per-card gradient backgrounds set via JS on .card-front */
+
+    /* Decorative circle — top right */
+    .card-front::before {
+      content: '';
+      position: absolute;
+      width: 200px; height: 200px; border-radius: 50%;
+      top: -60px; right: -60px;
+      background: rgba(255,255,255,0.12);
+      pointer-events: none;
+    }
+    /* Decorative circle — bottom left */
+    .card-front::after {
+      content: '';
+      position: absolute;
+      width: 140px; height: 140px; border-radius: 50%;
+      bottom: -40px; left: -40px;
+      background: rgba(255,255,255,0.08);
+      pointer-events: none;
+    }
+
+    .card-front-top {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; margin-bottom: 6px;
+      position: relative; z-index: 1;
+    }
+    .lang-pill {
+      background: rgba(255,255,255,0.28);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: var(--r-full); padding: 5px 12px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+      color: rgba(255,255,255,0.9);
+    }
+    .card-num {
+      font-size: 12px; font-weight: 700;
+      color: rgba(255,255,255,0.55);
+      background: rgba(0,0,0,0.12);
+      padding: 4px 10px; border-radius: var(--r-full);
+    }
+    .scenario-tag {
+      font-size: 11px; font-weight: 600;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 4px;
+      position: relative; z-index: 1;
+    }
+
+    /* Ghost word */
+    .ghost-word {
+      position: absolute;
+      font-size: 96px; font-weight: 900;
+      color: rgba(255,255,255,0.09);
+      letter-spacing: -0.03em;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 0;
+    }
+
+    .card-word-wrap {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      position: relative; z-index: 1;
+      gap: 12px; padding: 16px 0;
+    }
+
+    /* Difficulty pill */
+    .diff-pill {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 3px 10px;
+      border-radius: var(--r-full);
+      background: rgba(255,255,255,0.20);
+      color: rgba(255,255,255,0.80);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .card-word {
+      font-size: 42px; font-weight: 900;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      text-align: center; line-height: 1.1;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.15);
+    }
+
+    .flip-hint {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; color: rgba(255,255,255,0.60); font-weight: 600;
+      background: rgba(0,0,0,0.12);
+      padding: 6px 14px; border-radius: var(--r-full);
+      margin-top: 4px;
+    }
+    .flip-hint svg { width: 14px; height: 14px; }
+
+    /* Swipe overlays */
+    .swipe-overlay {
+      position: absolute; inset: 0;
+      border-radius: var(--r-2xl);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 80ms ease;
+      z-index: 10;
+    }
+    .swipe-overlay.learned {
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(16,185,129,0.10));
+    }
+    .swipe-overlay.review {
+      background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(245,158,11,0.10));
+    }
+    .swipe-label {
+      font-size: 24px; font-weight: 900;
+      letter-spacing: -0.01em;
+      padding: 12px 24px;
+      border-radius: var(--r-full);
+      border: 3px solid;
+      backdrop-filter: blur(4px);
+    }
+    .swipe-overlay.learned .swipe-label {
+      color: #FFFFFF; border-color: rgba(16,185,129,0.8);
+      background: rgba(16,185,129,0.35);
+      text-shadow: 0 1px 8px rgba(16,185,129,0.5);
+    }
+    .swipe-overlay.review .swipe-label {
+      color: #FFFFFF; border-color: rgba(245,158,11,0.8);
+      background: rgba(245,158,11,0.35);
+      text-shadow: 0 1px 8px rgba(245,158,11,0.5);
+    }
+
+    /* ══ BACK FACE ═════════════════════════════════════════════════ */
+    .card-back {
+      background: var(--surface);
+      transform: rotateY(180deg);
+      padding: 0;
+      display: flex; flex-direction: column;
+    }
+
+    /* Top coloured band on back */
+    .back-band {
+      padding: 18px 22px 16px;
+      position: relative; overflow: hidden; flex-shrink: 0;
+    }
+    .back-band::before {
+      content: '';
+      position: absolute; top: -40px; right: -40px;
+      width: 120px; height: 120px; border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      pointer-events: none;
+    }
+    .back-band-top {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 10px;
+    }
+    .back-lang-pill {
+      background: rgba(255,255,255,0.25);
+      border: 1px solid rgba(255,255,255,0.30);
+      border-radius: var(--r-full); padding: 4px 10px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.03em;
+      color: rgba(255,255,255,0.85);
+    }
+    .back-card-num {
+      font-size: 11px; font-weight: 700;
+      color: rgba(255,255,255,0.55);
+    }
+    .back-meaning {
+      font-size: 28px; font-weight: 900;
+      letter-spacing: -0.02em; color: #FFFFFF;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.15);
+      line-height: 1.1;
+    }
+
+    /* Back body */
+    .back-body {
+      flex: 1; padding: 18px 22px;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .back-section-label {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--ink-3); margin-bottom: 4px;
+    }
+    .back-pronunciation {
+      font-size: 18px; font-weight: 600;
+      letter-spacing: 0.05em; color: var(--ink);
+      margin-bottom: 14px;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* Audio button with waveform */
+    .audio-btn-wrap {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .btn-audio {
+      background: var(--coral); color: var(--ink-inv);
+      border: none; border-radius: var(--r-full);
+      height: 40px; padding: 0 16px;
+      font-family: var(--font); font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+      transition: transform 150ms var(--spring), box-shadow 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 4px 14px rgba(244,63,94,0.30);
+      flex-shrink: 0;
+    }
+    .btn-audio:active { transform: scale(0.94); }
+    .btn-audio svg { width: 14px; height: 14px; }
+    .btn-audio.playing {
+      background: var(--black);
+      box-shadow: 0 4px 14px rgba(20,20,20,0.30);
+    }
+
+    /* Mini waveform bars (animated when playing) */
+    .mini-wave {
+      display: flex; align-items: center; gap: 2px; height: 20px;
+    }
+    .mw-bar {
+      width: 3px; border-radius: 2px; background: var(--ink-3);
+      transition: background 200ms ease;
+    }
+    .mw-bar:nth-child(1) { height: 6px; }
+    .mw-bar:nth-child(2) { height: 12px; }
+    .mw-bar:nth-child(3) { height: 18px; }
+    .mw-bar:nth-child(4) { height: 10px; }
+    .mw-bar:nth-child(5) { height: 14px; }
+    .mw-bar:nth-child(6) { height: 8px; }
+    .mw-bar:nth-child(7) { height: 16px; }
+    .mini-wave.playing .mw-bar {
+      background: var(--coral);
+      animation: mw-pulse 0.5s ease-in-out infinite alternate;
+    }
+    .mini-wave.playing .mw-bar:nth-child(1){ animation-delay:0ms; }
+    .mini-wave.playing .mw-bar:nth-child(2){ animation-delay:60ms; }
+    .mini-wave.playing .mw-bar:nth-child(3){ animation-delay:120ms; }
+    .mini-wave.playing .mw-bar:nth-child(4){ animation-delay:80ms; }
+    .mini-wave.playing .mw-bar:nth-child(5){ animation-delay:40ms; }
+    .mini-wave.playing .mw-bar:nth-child(6){ animation-delay:100ms; }
+    .mini-wave.playing .mw-bar:nth-child(7){ animation-delay:20ms; }
+    @keyframes mw-pulse {
+      from { transform: scaleY(0.4); }
+      to   { transform: scaleY(1); }
+    }
+
+    .back-divider { height: 1px; background: var(--divider); margin-bottom: 14px; }
+    .back-example {
+      font-size: 13px; font-style: italic;
+      color: var(--ink-2); line-height: 20px; margin-bottom: 4px;
+    }
+    .back-translation {
+      font-size: 12px; color: var(--ink-3); line-height: 18px;
+      margin-bottom: 14px; flex: 1;
+    }
+
+    /* Back action row */
+    .back-actions {
+      display: flex; gap: 8px; align-items: center;
+      padding-top: 4px;
+    }
+    .btn-review {
+      flex: 1; height: 48px;
+      background: var(--surface-alt); color: var(--ink-2);
+      border: 2px solid var(--divider); border-radius: var(--r-full);
+      font-family: var(--font); font-size: 13px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 6px;
+      transition: transform 150ms var(--spring), background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-review:active { transform: scale(0.96); background: var(--divider); }
+    .btn-review svg { width: 16px; height: 16px; }
+
+    .btn-fav {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--surface-alt); border: 2px solid var(--divider);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 200ms var(--spring), background 150ms ease, border-color 150ms ease;
+      flex-shrink: 0; -webkit-tap-highlight-color: transparent;
+    }
+    .btn-fav:active { transform: scale(0.84); }
+    .btn-fav svg { width: 20px; height: 20px; color: var(--ink-3); transition: color 150ms ease; }
+    .btn-fav.active { background: var(--tile-pink); border-color: var(--tile-pink-ink); }
+    .btn-fav.active svg { color: var(--coral); }
+
+    .btn-learned {
+      flex: 1; height: 48px;
+      background: var(--black); color: var(--ink-inv);
+      border: none; border-radius: var(--r-full);
+      font-family: var(--font); font-size: 13px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 6px;
+      box-shadow: var(--sh-fab);
+      transition: transform 150ms var(--spring), box-shadow 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-learned:active { transform: scale(0.96); }
+    .btn-learned svg { width: 16px; height: 16px; }
+
+    /* ── Swipe hint ───────────────────────────────────────────────── */
+    .swipe-hint {
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      transform: translateY(-50%);
+      display: flex; justify-content: space-between;
+      padding: 0 6px; pointer-events: none; z-index: 5;
+      transition: opacity 400ms ease;
+    }
+    .sh-pill {
+      display: flex; align-items: center; gap: 5px;
+      padding: 8px 14px; border-radius: var(--r-full);
+      font-size: 12px; font-weight: 700;
+      border: 2px solid;
+      backdrop-filter: blur(6px);
+    }
+    .sh-pill.left  {
+      background: rgba(245,158,11,0.15); color: var(--maple);
+      border-color: rgba(245,158,11,0.5);
+    }
+    .sh-pill.right {
+      background: rgba(16,185,129,0.15); color: var(--success);
+      border-color: rgba(16,185,129,0.5);
+    }
+
+    /* ── Bottom bar ──────────────────────────────────────────────── */
+    .bottom-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--divider);
+      padding: 12px 20px 28px;
+      flex-shrink: 0;
+    }
+
+    /* Dot progress */
+    .dot-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; margin-bottom: 14px;
+    }
+    .prog-dot {
+      border-radius: var(--r-full);
+      background: var(--divider);
+      transition: all 300ms var(--spring);
+    }
+    .prog-dot.active  { width: 24px; height: 7px; background: var(--black); }
+    .prog-dot.learned { width: 7px;  height: 7px; background: var(--success); }
+    .prog-dot.review  { width: 7px;  height: 7px; background: var(--maple); }
+    .prog-dot:not(.active):not(.learned):not(.review) { width: 7px; height: 7px; }
+
+    /* Action row */
+    .action-row { display: flex; gap: 8px; }
+    .act-btn {
+      flex: 1; height: 48px;
+      background: var(--surface-alt); border: none;
+      border-radius: var(--r-lg);
+      font-family: var(--font); font-size: 12px; font-weight: 700;
+      color: var(--ink-2); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 150ms var(--spring), background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .act-btn:active { transform: scale(0.95); }
+    .act-btn.fav-active { background: var(--tile-pink); color: var(--tile-pink-ink); }
+    .act-btn svg { width: 18px; height: 18px; }
+
+    /* ═══════════════════════════════════════════════════════════════
+       COMPLETION SCREEN
+    ═══════════════════════════════════════════════════════════════ */
+    .completion-screen {
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      flex: 1; padding: 28px 24px; text-align: center; gap: 20px;
+    }
+    .completion-screen.show { display: flex; }
+
+    .trophy-wrap {
+      font-size: 80px; line-height: 1;
+      filter: drop-shadow(0 8px 24px rgba(245,158,11,0.4));
+      animation: trophy-bounce 0.7s var(--spring) both;
+    }
+    @keyframes trophy-bounce {
+      0%   { transform: scale(0) rotate(-15deg); opacity: 0; }
+      65%  { transform: scale(1.18) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .completion-title {
+      font-size: 34px; font-weight: 900;
+      letter-spacing: -0.028em; color: var(--ink); line-height: 38px;
+    }
+    .completion-sub { font-size: 15px; color: var(--ink-2); line-height: 24px; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px; width: 100%;
+    }
+    .stat-tile {
+      border-radius: var(--r-xl); padding: 16px 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      box-shadow: var(--sh-card);
+    }
+    .stat-num   { font-size: 28px; font-weight: 900; letter-spacing: -0.02em; }
+    .stat-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .stat-learned { background: var(--tile-green); color: var(--tile-green-ink); }
+    .stat-review  { background: var(--tile-yellow); color: var(--tile-yellow-ink); }
+    .stat-xp      { background: #141414; color: var(--maple); }
+
+    /* Streak message */
+    .streak-msg {
+      background: var(--tile-yellow);
+      border-radius: var(--r-lg); padding: 12px 16px;
+      font-size: 14px; font-weight: 600; color: var(--tile-yellow-ink);
+      width: 100%;
+    }
+
+    .completion-btns { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .btn-again {
+      width: 100%; height: 54px;
+      background: var(--surface-alt); color: var(--ink);
+      border: 2px solid var(--divider); border-radius: var(--r-full);
+      font-family: var(--font); font-size: 16px; font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms var(--spring), background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-again:active { transform: scale(0.97); }
+    .btn-back-scenario {
+      width: 100%; height: 54px;
+      background: var(--black); color: var(--ink-inv);
+      border: none; border-radius: var(--r-full);
+      font-family: var(--font); font-size: 16px; font-weight: 700;
+      cursor: pointer; box-shadow: var(--sh-fab);
+      transition: transform 150ms var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-back-scenario:active { transform: scale(0.97); }
+
+    /* ── Toast ───────────────────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 110px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--black); color: var(--ink-inv);
+      padding: 10px 18px; border-radius: var(--r-full);
+      font-size: 13px; font-weight: 600;
+      box-shadow: var(--sh-lift);
+      opacity: 0;
+      transition: opacity 200ms ease, transform 220ms var(--spring);
+      pointer-events: none; white-space: nowrap; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── XP burst ────────────────────────────────────────────────── */
+    @keyframes xp-burst {
+      0%   { transform: translateX(-50%) translateY(0) scale(0.4); opacity: 1; }
+      60%  { transform: translateX(-50%) translateY(-50px) scale(1.2); opacity: 1; }
+      100% { transform: translateX(-50%) translateY(-90px) scale(0.9); opacity: 0; }
+    }
+    .xp-burst {
+      position: fixed; bottom: 120px; left: 50%;
+      font-size: 20px; font-weight: 900; color: var(--maple);
+      pointer-events: none; z-index: 101;
+      animation: xp-burst 800ms var(--ease-out) forwards;
+      text-shadow: 0 2px 12px rgba(245,158,11,0.5);
+    }
+
+    /* ── Confetti ────────────────────────────────────────────────── */
+    @keyframes confetti-fall {
+      0%   { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--cx),var(--cy)) rotate(var(--cr)) scale(0.2); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed; pointer-events: none; z-index: 200;
+    }
+  </style>
+</head>
+<body>
+<div class="shell" id="shell">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="0" y="9" width="2.5" height="7" rx="1" fill="currentColor"/><rect x="4" y="6" width="2.5" height="10" rx="1" fill="currentColor"/><rect x="8" y="3" width="2.5" height="13" rx="1" fill="currentColor"/><rect x="12" y="0" width="2.5" height="16" rx="1" fill="currentColor" opacity=".3"/></svg>
+      <svg viewBox="0 0 16 12" fill="none"><path d="M8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" fill="currentColor"/><path d="M5.3 7.5A3.8 3.8 0 0 1 8 6.4c1.06 0 2.02.42 2.7 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M0 2.2A11.4 11.4 0 0 1 8 0c3.13 0 5.96 1.26 8 3.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 22 12" fill="none"><rect x="0.5" y="0.5" width="19" height="11" rx="3.5" stroke="currentColor"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M20.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <!-- Top nav -->
+  <div class="top-nav">
+    <button class="icon-btn" aria-label="Back" onclick="goBack()">
+      <svg viewBox="0 0 18 18" fill="none"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="nav-center">
+      <div class="nav-title">Flashcards</div>
+      <div class="nav-sub">👶 Daycare Pickup</div>
+    </div>
+    <button class="icon-btn" aria-label="Close" onclick="goBack()">
+      <svg viewBox="0 0 18 18" fill="none"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <!-- Progress section -->
+  <div class="progress-section">
+    <div class="prog-bar-wrap">
+      <div class="prog-bar-fill" id="prog-bar"></div>
+    </div>
+    <div class="prog-meta">
+      <span id="card-counter">Card 1 of 5</span>
+      <span class="learned-count" id="learned-counter">0 learned</span>
+    </div>
+    <div class="filter-row">
+      <button class="f-pill active" id="fp-all"     onclick="setFilter('all')">All (5)</button>
+      <button class="f-pill"        id="fp-review"  onclick="setFilter('review')">Review (0)</button>
+      <button class="f-pill"        id="fp-learned" onclick="setFilter('learned')">Learned (0)</button>
+    </div>
+  </div>
+
+  <!-- Card arena -->
+  <div class="card-arena" id="card-arena">
+
+    <!-- Stack ghosts -->
+    <div class="stack-ghost stack-ghost-2" id="ghost2"></div>
+    <div class="stack-ghost stack-ghost-1" id="ghost1"></div>
+
+    <!-- Swipe hint (first card only) -->
+    <div class="swipe-hint" id="swipe-hint">
+      <div class="sh-pill left">
+        <svg viewBox="0 0 14 14" fill="none" width="12" height="12"><path d="M10 7H4M7 4L4 7l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Review
+      </div>
+      <div class="sh-pill right">
+        Learned
+        <svg viewBox="0 0 14 14" fill="none" width="12" height="12"><path d="M4 7h6M7 4l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+
+    <!-- The flashcard -->
+    <div class="flashcard-wrap" id="card-wrap">
+      <div class="flashcard" id="flashcard">
+
+        <!-- FRONT -->
+        <div class="card-face card-front" id="card-front">
+          <div class="ghost-word" id="ghost-word">Bonjour</div>
+          <div class="card-front-top">
+            <div class="lang-pill">Français · Québécois</div>
+            <div class="card-num" id="card-num-front">1/5</div>
+          </div>
+          <div class="scenario-tag">👶 Daycare Pickup</div>
+          <div class="card-word-wrap">
+            <div class="diff-pill" id="diff-pill">Basic</div>
+            <div class="card-word" id="card-word">Bonjour</div>
+            <div class="flip-hint">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M2 8a6 6 0 1 1 11.5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 10l3.5 0 0-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Tap to reveal
+            </div>
+          </div>
+          <div class="swipe-overlay learned" id="overlay-learned"><div class="swipe-label">Learned ✓</div></div>
+          <div class="swipe-overlay review"  id="overlay-review"><div class="swipe-label">← Review</div></div>
+        </div>
+
+        <!-- BACK -->
+        <div class="card-face card-back" id="card-back">
+          <!-- Coloured top band -->
+          <div class="back-band" id="back-band">
+            <div class="back-band-top">
+              <div class="back-lang-pill">English · Translation</div>
+              <div class="back-card-num" id="card-num-back">1/5</div>
+            </div>
+            <div class="back-meaning" id="back-meaning">Hello</div>
+          </div>
+          <!-- Body -->
+          <div class="back-body">
+            <div class="back-section-label">Pronunciation</div>
+            <div class="back-pronunciation" id="back-pronun">bon-zhoor</div>
+            <div class="audio-btn-wrap">
+              <button class="btn-audio" id="btn-audio" onclick="playAudio(event)">
+                <svg viewBox="0 0 14 14" fill="none"><polygon points="2,2 12,7 2,12" fill="currentColor"/></svg>
+                <span id="audio-label">Play</span>
+              </button>
+              <div class="mini-wave" id="mini-wave">
+                <div class="mw-bar"></div><div class="mw-bar"></div><div class="mw-bar"></div>
+                <div class="mw-bar"></div><div class="mw-bar"></div><div class="mw-bar"></div>
+                <div class="mw-bar"></div>
+              </div>
+            </div>
+            <div class="back-divider"></div>
+            <div class="back-example" id="back-example">Bonjour, comment s'est passée sa journée?</div>
+            <div class="back-translation" id="back-translation">Hello, how was her day?</div>
+            <div class="back-actions">
+              <button class="btn-review" onclick="swipeCard('left')">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Review
+              </button>
+              <button class="btn-fav" id="btn-fav-card" onclick="toggleFav(event)">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M10 16.5s-7-4.5-7-9a4 4 0 0 1 7-2.65A4 4 0 0 1 17 7.5c0 4.5-7 9-7 9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="btn-learned" onclick="swipeCard('right')">
+                Learned
+                <svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Completion screen -->
+    <div class="completion-screen" id="completion">
+      <div class="trophy-wrap">🏆</div>
+      <div>
+        <div class="completion-title">Session Complete!</div>
+        <div class="completion-sub" id="comp-sub">You went through all 5 cards.</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile stat-learned">
+          <div class="stat-num" id="comp-learned">0</div>
+          <div class="stat-label">Learned</div>
+        </div>
+        <div class="stat-tile stat-review">
+          <div class="stat-num" id="comp-review">0</div>
+          <div class="stat-label">Review</div>
+        </div>
+        <div class="stat-tile stat-xp">
+          <div class="stat-num" id="comp-xp">+0</div>
+          <div class="stat-label">XP</div>
+        </div>
+      </div>
+      <div class="streak-msg">🔥 Day 8 streak — you're on a roll, Maria!</div>
+      <div class="completion-btns">
+        <button class="btn-again" onclick="restartSession()">Practice Again</button>
+        <button class="btn-back-scenario" onclick="window.location.href = '05-scenario-detail.html'">Back to Scenario</button>
+      </div>
+    </div>
+
+  </div><!-- /card-arena -->
+
+  <!-- Bottom bar -->
+  <div class="bottom-bar" id="bottom-bar">
+    <div class="dot-row" id="dot-row"></div>
+    <div class="action-row">
+      <button class="act-btn" id="act-listen" onclick="playAudio(event); showToast('Playing pronunciation…')">
+        <svg viewBox="0 0 20 20" fill="none"><polygon points="5,4 16,10 5,16" fill="currentColor"/></svg>
+        Listen
+      </button>
+      <button class="act-btn" id="act-fav" onclick="toggleFavBottom()">
+        <svg viewBox="0 0 20 20" fill="none" id="fav-bottom-icon"><path d="M10 16.5s-7-4.5-7-9a4 4 0 0 1 7-2.65A4 4 0 0 1 17 7.5c0 4.5-7 9-7 9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        Favourite
+      </button>
+      <button class="act-btn" onclick="shuffleDeck(); showToast('Cards shuffled!')">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M3 7h3l2 3-2 3H3M17 7h-3l-2 3 2 3h3M7 10h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Shuffle
+      </button>
+    </div>
+  </div>
+
+</div><!-- /shell -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════════════════════ */
+const CARDS = [
+  { id:1, fr:'Bonjour',       en:'Hello',      pronun:'bon-zhoor',       ex:'Bonjour, comment s\'est passée sa journée?', trans:'Hello, how was her day?',            diff:'Basic',        grad:'linear-gradient(145deg,#2563EB,#1E40AF)', band:'linear-gradient(135deg,#2563EB,#1D4ED8)', glow:'rgba(37,99,235,0.20)' },
+  { id:2, fr:'Mon enfant',    en:'My child',   pronun:'mohn-ohn-fohn',   ex:'Mon enfant s\'appelle Sophie.',             trans:'My child\'s name is Sophie.',         diff:'Basic',        grad:'linear-gradient(145deg,#059669,#047857)', band:'linear-gradient(135deg,#059669,#065F46)', glow:'rgba(5,150,105,0.20)' },
+  { id:3, fr:'Manger',        en:'To eat',     pronun:'mon-zhay',        ex:'Est-ce qu\'il a bien mangé aujourd\'hui?',  trans:'Did he eat well today?',              diff:'Basic',        grad:'linear-gradient(145deg,#D97706,#B45309)', band:'linear-gradient(135deg,#D97706,#92400E)', glow:'rgba(217,119,6,0.20)' },
+  { id:4, fr:'La sieste',     en:'The nap',    pronun:'la-syest',        ex:'A-t-elle fait sa sieste?',                 trans:'Did she have her nap?',               diff:'Intermediate', grad:'linear-gradient(145deg,#7C3AED,#6D28D9)', band:'linear-gradient(135deg,#7C3AED,#5B21B6)', glow:'rgba(124,58,237,0.20)' },
+  { id:5, fr:'Les allergies', en:'Allergies',  pronun:'lay-zal-er-zhee', ex:'Mon enfant a des allergies aux arachides.', trans:'My child has peanut allergies.',     diff:'Intermediate', grad:'linear-gradient(145deg,#DB2777,#BE185D)', band:'linear-gradient(135deg,#DB2777,#9D174D)', glow:'rgba(219,39,119,0.20)' },
+];
+
+/* ═══════════════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════════════ */
+let deck       = [...CARDS];
+let cardStates = {};   // id → 'unseen' | 'learned' | 'review'
+let favs       = {};   // id → bool
+let curIdx     = 0;
+let isFlipped  = false;
+let filter     = 'all';
+let isAnimating = false;
+
+CARDS.forEach(c => { cardStates[c.id] = 'unseen'; favs[c.id] = false; });
+
+/* ═══════════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════════ */
+window.addEventListener('load', () => {
+  renderDots();
+  renderCard();
+  // Fade swipe hint after 2.4s
+  setTimeout(() => {
+    const hint = document.getElementById('swipe-hint');
+    if (hint) { hint.style.opacity = '0'; setTimeout(() => hint.style.display='none', 400); }
+  }, 2400);
+});
+
+/* ═══════════════════════════════════════════════════════════════════
+   RENDER CARD
+═══════════════════════════════════════════════════════════════════ */
+function renderCard() {
+  if (curIdx >= deck.length) { showCompletion(); return; }
+  const c = deck[curIdx];
+  const num = `${curIdx+1}/${deck.length}`;
+
+  // Text content
+  document.getElementById('card-word').textContent        = c.fr;
+  document.getElementById('ghost-word').textContent       = c.fr;
+  document.getElementById('card-num-front').textContent   = num;
+  document.getElementById('card-num-back').textContent    = num;
+  document.getElementById('back-meaning').textContent     = c.en;
+  document.getElementById('back-pronun').textContent      = c.pronun;
+  document.getElementById('back-example').textContent     = c.ex;
+  document.getElementById('back-translation').textContent = c.trans;
+  document.getElementById('diff-pill').textContent        = c.diff;
+  document.getElementById('audio-label').textContent      = 'Play';
+
+  // Apply gradient to front face
+  document.getElementById('card-front').style.background = c.grad;
+
+  // Apply coloured band to back face
+  document.getElementById('back-band').style.background  = c.band;
+
+  // Ambient arena glow
+  document.getElementById('card-arena').style.setProperty('--glow-color', c.glow);
+
+  // Favourite state
+  const isFav = favs[c.id];
+  document.getElementById('btn-fav-card').classList.toggle('active', isFav);
+  document.getElementById('act-fav').classList.toggle('fav-active', isFav);
+  updateFavIcon(isFav);
+
+  // Progress bar
+  const pct = deck.length > 0 ? (curIdx / deck.length) * 100 : 0;
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('card-counter').textContent = `Card ${curIdx+1} of ${deck.length}`;
+
+  // Reset flip + overlays
+  isFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('overlay-learned').style.opacity = '0';
+  document.getElementById('overlay-review').style.opacity  = '0';
+
+  // Stop any playing audio animation
+  document.getElementById('mini-wave').classList.remove('playing');
+  document.getElementById('btn-audio').classList.remove('playing');
+
+  // Ghost stack
+  document.getElementById('ghost1').style.display = (curIdx+1 < deck.length) ? 'block' : 'none';
+  document.getElementById('ghost2').style.display = (curIdx+2 < deck.length) ? 'block' : 'none';
+
+  renderDots();
+  updateCounters();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FLIP
+═══════════════════════════════════════════════════════════════════ */
+document.getElementById('card-front').addEventListener('click', function(e) {
+  if (e.target.closest('.btn-audio') || isAnimating) return;
+  flipCard();
+});
+document.getElementById('card-back').addEventListener('click', function(e) {
+  const ignore = e.target.closest('.btn-audio,.btn-review,.btn-fav,.btn-learned');
+  if (ignore || isAnimating) return;
+  flipCard();
+});
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+  // Hide hint on first flip
+  const hint = document.getElementById('swipe-hint');
+  if (hint && hint.style.display !== 'none') {
+    hint.style.opacity = '0';
+    setTimeout(() => hint.style.display='none', 300);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SWIPE LOGIC
+═══════════════════════════════════════════════════════════════════ */
+function swipeCard(direction) {
+  if (isAnimating || curIdx >= deck.length) return;
+  isAnimating = true;
+
+  const card = deck[curIdx];
+  const fc   = document.getElementById('flashcard');
+  const wrap = document.getElementById('card-wrap');
+
+  if (direction === 'right') {
+    cardStates[card.id] = 'learned';
+    fc.style.transition = 'transform 380ms var(--ease-out), opacity 300ms ease';
+    fc.style.transform  = 'translateX(130%) rotate(18deg)';
+    fc.style.opacity    = '0';
+    showXpBurst('+5 XP');
+  } else {
+    cardStates[card.id] = 'review';
+    fc.style.transition = 'transform 380ms var(--ease-out), opacity 300ms ease';
+    fc.style.transform  = 'translateX(-130%) rotate(-18deg)';
+    fc.style.opacity    = '0';
+  }
+
+  setTimeout(() => {
+    fc.style.transition = 'none';
+    fc.style.transform  = 'translateX(40px) scale(0.95)';
+    fc.style.opacity    = '0';
+    curIdx++;
+    renderCard();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        fc.style.transition = 'transform 280ms var(--spring), opacity 220ms ease';
+        fc.style.transform  = 'translateX(0) scale(1)';
+        fc.style.opacity    = '1';
+        setTimeout(() => {
+          fc.style.transition = '';
+          isAnimating = false;
+        }, 300);
+      });
+    });
+  }, 360);
+
+  updateFilterPills();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DRAG / SWIPE GESTURE
+═══════════════════════════════════════════════════════════════════ */
+let dragStartX = 0, dragStartY = 0, dragX = 0, isDragging = false;
+const THRESHOLD = 110;
+
+const wrap = document.getElementById('card-wrap');
+
+wrap.addEventListener('pointerdown', dragStart, { passive: true });
+wrap.addEventListener('pointermove', dragMove,  { passive: true });
+wrap.addEventListener('pointerup',   dragEnd,   { passive: true });
+wrap.addEventListener('pointercancel', dragEnd, { passive: true });
+
+function dragStart(e) {
+  if (isAnimating) return;
+  isDragging  = true;
+  dragStartX  = e.clientX;
+  dragStartY  = e.clientY;
+  dragX       = 0;
+  document.getElementById('flashcard').classList.add('dragging');
+}
+
+function dragMove(e) {
+  if (!isDragging) return;
+  dragX = e.clientX - dragStartX;
+  const dragY = e.clientY - dragStartY;
+  if (Math.abs(dragX) < Math.abs(dragY) * 0.5 && Math.abs(dragX) < 10) return;
+
+  const rotate = (dragX / 300) * 14;
+  const fc = document.getElementById('flashcard');
+  fc.style.transform = `translateX(${dragX}px) rotate(${rotate}deg)`;
+
+  // Show overlays
+  const pct = Math.min(Math.abs(dragX) / THRESHOLD, 1);
+  if (dragX > 20) {
+    document.getElementById('overlay-learned').style.opacity = pct * 0.9;
+    document.getElementById('overlay-review').style.opacity  = '0';
+  } else if (dragX < -20) {
+    document.getElementById('overlay-review').style.opacity  = pct * 0.9;
+    document.getElementById('overlay-learned').style.opacity = '0';
+  } else {
+    document.getElementById('overlay-learned').style.opacity = '0';
+    document.getElementById('overlay-review').style.opacity  = '0';
+  }
+}
+
+function dragEnd(e) {
+  if (!isDragging) return;
+  isDragging = false;
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('dragging');
+
+  if (Math.abs(dragX) >= THRESHOLD) {
+    swipeCard(dragX > 0 ? 'right' : 'left');
+  } else {
+    fc.style.transition = 'transform 280ms var(--spring)';
+    fc.style.transform  = 'translateX(0) rotate(0deg)';
+    document.getElementById('overlay-learned').style.opacity = '0';
+    document.getElementById('overlay-review').style.opacity  = '0';
+    setTimeout(() => { fc.style.transition = ''; }, 300);
+  }
+  dragX = 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DOTS
+═══════════════════════════════════════════════════════════════════ */
+function renderDots() {
+  const row = document.getElementById('dot-row');
+  row.innerHTML = '';
+  deck.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'prog-dot';
+    if (i === curIdx)                      d.classList.add('active');
+    else if (cardStates[c.id]==='learned') d.classList.add('learned');
+    else if (cardStates[c.id]==='review')  d.classList.add('review');
+    row.appendChild(d);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   COUNTERS
+═══════════════════════════════════════════════════════════════════ */
+function updateCounters() {
+  const learned = Object.values(cardStates).filter(s => s==='learned').length;
+  const review  = Object.values(cardStates).filter(s => s==='review').length;
+  document.getElementById('learned-counter').textContent = `${learned} learned`;
+  updateFilterPills(learned, review);
+}
+
+function updateFilterPills(l, r) {
+  const learned = l !== undefined ? l : Object.values(cardStates).filter(s=>s==='learned').length;
+  const review  = r !== undefined ? r : Object.values(cardStates).filter(s=>s==='review').length;
+  document.getElementById('fp-all').textContent     = `All (${deck.length})`;
+  document.getElementById('fp-learned').textContent = `Learned (${learned})`;
+  document.getElementById('fp-review').textContent  = `Review (${review})`;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FILTER
+═══════════════════════════════════════════════════════════════════ */
+function setFilter(f) {
+  filter = f;
+  ['all','review','learned'].forEach(k => {
+    document.getElementById('fp-'+k).classList.toggle('active', k===f);
+  });
+  // Rebuild deck based on filter
+  if (f === 'all')     deck = [...CARDS];
+  else if (f==='review')  deck = CARDS.filter(c => cardStates[c.id]==='review');
+  else if (f==='learned') deck = CARDS.filter(c => cardStates[c.id]==='learned');
+
+  if (deck.length === 0) {
+    showToast(f==='review' ? 'No cards to review yet!' : 'No learned cards yet!');
+    deck = [...CARDS]; filter = 'all';
+    document.getElementById('fp-all').classList.add('active');
+    document.getElementById('fp-'+f).classList.remove('active');
+  }
+  curIdx = 0; isFlipped = false;
+  renderCard();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FAVORITE
+═══════════════════════════════════════════════════════════════════ */
+function toggleFav(e) {
+  if (e) e.stopPropagation();
+  const card = deck[curIdx];
+  favs[card.id] = !favs[card.id];
+  const isFav = favs[card.id];
+  document.getElementById('btn-fav-card').classList.toggle('active', isFav);
+  document.getElementById('act-fav').classList.toggle('fav-active', isFav);
+  updateFavIcon(isFav);
+  showToast(isFav ? '♥ Added to favourites' : 'Removed from favourites');
+}
+
+function toggleFavBottom() {
+  toggleFav(null);
+}
+
+function updateFavIcon(isFav) {
+  const icon = document.getElementById('fav-bottom-icon');
+  if (isFav) {
+    icon.innerHTML = `<path d="M10 16.5s-7-4.5-7-9a4 4 0 0 1 7-2.65A4 4 0 0 1 17 7.5c0 4.5-7 9-7 9z" fill="var(--coral)" stroke="var(--coral)" stroke-width="1.6" stroke-linejoin="round"/>`;
+  } else {
+    icon.innerHTML = `<path d="M10 16.5s-7-4.5-7-9a4 4 0 0 1 7-2.65A4 4 0 0 1 17 7.5c0 4.5-7 9-7 9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   AUDIO
+═══════════════════════════════════════════════════════════════════ */
+function playAudio(e) {
+  if (e) e.stopPropagation();
+  const card  = deck[curIdx];
+  const label = document.getElementById('audio-label');
+  const wave  = document.getElementById('mini-wave');
+  const btn   = document.getElementById('btn-audio');
+
+  label.textContent = 'Playing…';
+  wave.classList.add('playing');
+  btn.classList.add('playing');
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(card.fr);
+    utt.lang  = 'fr-CA';
+    utt.rate  = 0.82;
+    utt.onend = () => {
+      label.textContent = 'Play';
+      wave.classList.remove('playing');
+      btn.classList.remove('playing');
+    };
+    window.speechSynthesis.speak(utt);
+  }
+  setTimeout(() => {
+    label.textContent = 'Play';
+    wave.classList.remove('playing');
+    btn.classList.remove('playing');
+  }, 2800);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SHUFFLE
+═══════════════════════════════════════════════════════════════════ */
+function shuffleDeck() {
+  deck = deck.slice(curIdx).sort(() => Math.random()-0.5);
+  curIdx = 0; isFlipped = false;
+  renderCard();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   COMPLETION
+═══════════════════════════════════════════════════════════════════ */
+function showCompletion() {
+  const learned = Object.values(cardStates).filter(s=>s==='learned').length;
+  const review  = Object.values(cardStates).filter(s=>s==='review').length;
+  const xp      = learned * 5;
+
+  document.getElementById('comp-learned').textContent = learned;
+  document.getElementById('comp-review').textContent  = review;
+  document.getElementById('comp-xp').textContent      = '+' + xp;
+  document.getElementById('comp-sub').textContent     = `You went through all ${CARDS.length} cards.`;
+
+  document.getElementById('card-wrap').style.display   = 'none';
+  document.getElementById('swipe-hint').style.display  = 'none';
+  document.getElementById('ghost1').style.display      = 'none';
+  document.getElementById('ghost2').style.display      = 'none';
+  document.getElementById('bottom-bar').style.display  = 'none';
+
+  document.getElementById('prog-bar').style.width = '100%';
+  document.getElementById('card-counter').textContent = `${CARDS.length} of ${CARDS.length} done!`;
+
+  document.getElementById('completion').classList.add('show');
+  launchConfetti();
+}
+
+function restartSession() {
+  CARDS.forEach(c => { cardStates[c.id] = 'unseen'; });
+  deck   = [...CARDS];
+  curIdx = 0; isFlipped = false; filter = 'all';
+
+  document.getElementById('card-wrap').style.display  = '';
+  document.getElementById('bottom-bar').style.display = '';
+  document.getElementById('completion').classList.remove('show');
+
+  updateFilterPills();
+  renderCard();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TOAST + XP BURST
+═══════════════════════════════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function showXpBurst(text) {
+  const el = document.createElement('div');
+  el.className = 'xp-burst';
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 800);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CONFETTI
+═══════════════════════════════════════════════════════════════════ */
+function launchConfetti() {
+  const colors = ['#F59E0B','#10B981','#F43F5E','#3B82F6','#8B5CF6','#EC4899','#FFFFFF'];
+  const shapes = ['50%','2px','4px'];
+  for (let i = 0; i < 60; i++) {
+    const el   = document.createElement('div');
+    el.className = 'confetti-piece';
+    const size = 6 + Math.random() * 8;
+    const x    = 10 + Math.random() * (window.innerWidth - 20);
+    el.style.cssText = `
+      left:${x}px; top:${window.innerHeight * 0.25}px;
+      width:${size}px; height:${size * (Math.random() > 0.5 ? 1 : 2.5)}px;
+      background:${colors[i % colors.length]};
+      border-radius:${shapes[i % shapes.length]};
+      opacity:1;
+      --cx:${(Math.random()-0.5)*220}px;
+      --cy:${-(80 + Math.random()*220)}px;
+      --cr:${Math.random()*720 - 360}deg;
+      animation: confetti-fall ${0.7+Math.random()*0.8}s ${Math.random()*0.4}s var(--ease-out) forwards;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  }
+}
+
+function goBack() {
+  window.location.href = '05-scenario-detail.html';
+}
+</script>
+</body>
+</html>

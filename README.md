@@ -1,0 +1,13 @@
+# Product by Sanchit
+
+A public portfolio of five interactive product prototypes:
+
+- Tandem — completed working prototype
+- TestPilot — completed working prototype
+- CareBee — design-phase interactive concept
+- Allo — completed working prototype
+- ToddlerTaps — completed working prototype
+
+Each project folder contains a guided public demo, a source page, and a clean source-code package. The root site is ready for GitHub Pages.
+
+All customer, learner, family, ticket, and case data is fictional demo data.

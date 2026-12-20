@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Browser Flow Recorder",
+  "version": "0.1.0",
+  "description": "Capture browser clicks, form inputs, and selections as a recording for TestPilot.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "downloads"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8088/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Browser Flow Recorder"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:8088/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "injected.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Allo — Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #141414; --ink: #0A0A0A; --ink-2: #6B6B6B; --ink-3: #ABABAB;
+      --surface: #FFFFFF; --bg: #F5F5F7; --divider: #EBEBEB;
+      --maple: #F59E0B; --coral: #F43F5E; --success: #10B981;
+      --tile-blue: #DCEEFB; --tile-blue-ink: #1A5FA8;
+      --tile-green: #D8F5E8; --tile-green-ink: #1A6B45;
+      --tile-yellow: #FEF7D0; --tile-yellow-ink: #A07A10;
+      --tile-purple: #EDE8FB; --tile-purple-ink: #5B3DAA;
+      --tile-pink: #FDE8EF; --tile-pink-ink: #B03060;
+      --tile-orange: #FEEBD0; --tile-orange-ink: #B05A10;
+      --r-md: 16px; --r-lg: 20px; --r-xl: 24px; --r-2xl: 32px; --r-full: 9999px;
+      --sh-card: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+      --sh-float: 0 4px 20px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+      --sh-fab: 0 4px 20px rgba(20,20,20,0.28);
+      --spring: cubic-bezier(0.34,1.56,0.64,1);
+      --ease-out: cubic-bezier(0.16,1,0.30,1);
+      --font: 'Roboto', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); font-family: var(--font);
+      color: var(--ink); min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Page layout ──────────────────────────────────────────────── */
+    .page {
+      max-width: 960px; margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── Header ───────────────────────────────────────────────────── */
+    .header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; margin-bottom: 40px;
+      gap: 20px; flex-wrap: wrap;
+    }
+    .header-left {}
+    .logo {
+      font-size: 48px; font-weight: 900;
+      letter-spacing: -0.03em; color: var(--ink);
+      line-height: 1;
+    }
+    .logo span { color: var(--maple); }
+    .tagline {
+      font-size: 16px; color: var(--ink-2);
+      margin-top: 6px; line-height: 24px;
+    }
+    .version-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--tile-yellow); color: var(--tile-yellow-ink);
+      border-radius: var(--r-full); padding: 5px 12px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; margin-top: 10px;
+    }
+
+    .header-right {
+      background: var(--surface); border-radius: var(--r-xl);
+      padding: 16px 20px; box-shadow: var(--sh-card);
+      min-width: 200px;
+    }
+    .header-right-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px;
+    }
+    .flow-arrow {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--ink-2);
+      margin-bottom: 4px;
+    }
+    .flow-arrow:last-child { margin-bottom: 0; }
+    .flow-arrow-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--ink-3); flex-shrink: 0;
+    }
+    .flow-arrow-dot.onboarding { background: var(--tile-blue-ink); }
+    .flow-arrow-dot.main       { background: var(--success); }
+    .flow-arrow-dot.feature    { background: var(--coral); }
+
+    /* ── Section ──────────────────────────────────────────────────── */
+    .section { margin-bottom: 32px; }
+    .section-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--ink-3);
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px; background: var(--divider);
+    }
+
+    /* ── Screen grid ──────────────────────────────────────────────── */
+    .screen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    /* ── Screen card ──────────────────────────────────────────────── */
+    .screen-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--sh-card);
+      overflow: hidden;
+      text-decoration: none; color: inherit;
+      display: flex; flex-direction: column;
+      transition: transform 180ms var(--spring), box-shadow 180ms ease;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .screen-card:hover {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: var(--sh-float);
+    }
+    .screen-card:active { transform: scale(0.97); }
+
+    /* Coloured top band */
+    .sc-band {
+      height: 6px; width: 100%;
+    }
+
+    /* Thumbnail area */
+    .sc-thumb {
+      height: 120px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px; position: relative; overflow: hidden;
+    }
+    .sc-thumb-bg {
+      position: absolute; inset: 0; opacity: 0.08;
+      font-size: 100px; font-weight: 900;
+      letter-spacing: -0.05em; color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none; user-select: none;
+    }
+    .sc-emoji { position: relative; z-index: 1; font-size: 44px; }
+
+    /* Body */
+    .sc-body { padding: 14px 16px 16px; flex: 1; }
+    .sc-step {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; margin-bottom: 4px;
+    }
+    .sc-title {
+      font-size: 16px; font-weight: 900;
+      letter-spacing: -0.01em; color: var(--ink);
+      line-height: 20px; margin-bottom: 5px;
+    }
+    .sc-desc {
+      font-size: 12px; color: var(--ink-3);
+      line-height: 18px;
+    }
+
+    /* Launch button */
+    .sc-launch {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--divider);
+    }
+    .sc-launch-label {
+      font-size: 12px; font-weight: 700; color: var(--ink-2);
+    }
+    .sc-launch-arrow {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--black);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sc-launch-arrow svg { width: 12px; height: 12px; color: white; }
+
+    /* ── Full flow CTA ────────────────────────────────────────────── */
+    .flow-cta {
+      background: var(--black);
+      border-radius: var(--r-2xl);
+      padding: 24px 28px;
+      display: flex; align-items: center; gap: 20px;
+      box-shadow: var(--sh-fab);
+      cursor: pointer; text-decoration: none;
+      transition: transform 160ms var(--spring), box-shadow 180ms ease;
+      margin-bottom: 32px;
+    }
+    .flow-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(20,20,20,0.32); }
+    .flow-cta:active { transform: scale(0.98); }
+    .flow-cta-icon {
+      width: 56px; height: 56px; border-radius: var(--r-lg);
+      background: var(--maple); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+    }
+    .flow-cta-body { flex: 1; }
+    .flow-cta-title {
+      font-size: 20px; font-weight: 900;
+      letter-spacing: -0.015em; color: white; line-height: 24px;
+    }
+    .flow-cta-sub {
+      font-size: 13px; color: rgba(255,255,255,0.50);
+      margin-top: 3px;
+    }
+    .flow-cta-btn {
+      background: var(--maple); color: var(--black);
+      border: none; border-radius: var(--r-full);
+      padding: 10px 20px; font-family: var(--font);
+      font-size: 13px; font-weight: 900; cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 150ms var(--spring);
+    }
+    .flow-cta-btn:active { transform: scale(0.93); }
+
+    /* ── Stats row ────────────────────────────────────────────────── */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      padding: 16px; box-shadow: var(--sh-card);
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 28px; font-weight: 900;
+      letter-spacing: -0.025em; color: var(--ink);
+    }
+    .stat-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--ink-3);
+      margin-top: 3px;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .header { flex-direction: column; }
+      .screen-grid { grid-template-columns: 1fr 1fr; }
+      .stats-row { grid-template-columns: repeat(3,1fr); }
+      .flow-cta { flex-wrap: wrap; }
+      .logo { font-size: 36px; }
+    }
+    @media (max-width: 380px) {
+      .screen-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">Allo<span>.</span></div>
+      <div class="tagline">Quebec French ↔ English · Scenario-based language learning PWA</div>
+      <div class="version-pill">✦ MVP Prototype · 9 Screens</div>
+    </div>
+    <div class="header-right">
+      <div class="header-right-label">User flow</div>
+      <div class="flow-arrow"><div class="flow-arrow-dot onboarding"></div>Mode → Language → Situation → Profile</div>
+      <div class="flow-arrow"><div class="flow-arrow-dot main"></div>Dashboard → Scenario Detail</div>
+      <div class="flow-arrow"><div class="flow-arrow-dot feature"></div>Flashcards · Buddy Mode · Profile</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">9</div>
+      <div class="stat-label">Screens</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Interactive</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">PWA</div>
+      <div class="stat-label">Ready</div>
+    </div>
+  </div>
+
+  <!-- Full flow CTA -->
+  <a class="flow-cta" href="00-onboarding-mode-select.html">
+    <div class="flow-cta-icon">🚀</div>
+    <div class="flow-cta-body">
+      <div class="flow-cta-title">Start full prototype flow</div>
+      <div class="flow-cta-sub">Mode select → onboarding → dashboard → features</div>
+    </div>
+    <button class="flow-cta-btn">Start →</button>
+  </a>
+
+  <!-- Onboarding screens -->
+  <div class="section">
+    <div class="section-title">Onboarding flow</div>
+    <div class="screen-grid">
+
+      <a class="screen-card" href="00-onboarding-mode-select.html">
+        <div class="sc-band" style="background:linear-gradient(90deg,#1A5FA8,#5B3DAA)"></div>
+        <div class="sc-thumb" style="background:#F0F4FF">
+          <div class="sc-thumb-bg">1</div>
+          <div class="sc-emoji">🎯</div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-step" style="color:#1A5FA8">Step 1 of 4</div>
+          <div class="sc-title">Choose Mode</div>
+          <div class="sc-desc">Learn the language or Buddy translation mode</div>
+        </div>
+        <div class="sc-launch">
+          <span class="sc-launch-label">Open screen</span>
+          <div class="sc-launch-arrow"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </a>
+
+      <a class="screen-card" href="01-onboarding-language-select.html">
+        <div class="sc-band" style="background:linear-gradient(90deg,#1A5FA8,#059669)"></div>
+        <div class="sc-thumb" style="background:#F0F8FF">
+          <div class="sc-thumb-bg">2</div>
+          <div class="sc-emoji">🇨🇦</div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-step" style="color:#059669">Step 2 of 4</div>
+          <div class="sc-title">Pick Languages</div>
+          <div class="sc-desc">English ↔ Québécois French with real flags</div>
+        </div>
+        <div class="sc-launch">
+          <span class="sc-launch-label">Open screen</span>
+          <div class="sc-launch-arrow"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </a>
+
+      <a class="screen-card" href="02-onboarding-situation.html">
+        <div class="sc-band" style="background:linear-gradient(90deg,#D97706,#059669)"></div>
+        <div class="sc-thumb" style="background:#FFFBF0">
+          <div class="sc-thumb-bg">3</div>
+          <div class="sc-emoji">📍</div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-step" style="color:#D97706">Step 3 of 4</div>
+          <div class="sc-title">Your Situation</div>
+          <div class="sc-desc">16 preset scenarios or describe your own with AI</div>
+        </div>
+        <div class="sc-launch">
+          <span class="sc-launch-label">Open screen</span>
+          <div class="sc-launch-arrow"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </a>
+
+      <a class="screen-card" href="03-onboarding-profile.html">
+        <div class="sc-band" style="background:linear-gradient(90deg,#7C3AED,#F43F5E)"></div>
+        <div class="sc-thumb" style="background:#F8F0FF">
+          <div class="sc-thumb-bg">4</div>
+          <div class="sc-emoji">👤</div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-step" style="color:#7C3AED">Step 4 of 4</div>
+          <div class="sc-title">Set Up Profile</div>
+          <div class="sc-desc">Avatar, name, daily goal, voice recording</div>
+        </div>
+        <div class="sc-launch">
+          <span class="sc-launch-label">Open screen</span>
+          <div class="sc-launch-arrow"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- Main app screens -->
+  <div class="section">
+    <div class="section-title">Main app</div>
+    <div class="screen-grid">
+
+      <a class="screen-card" href="04-dashboard-home.html">
+        <div class="sc-band" style="background:linear-gradient(90deg,#141414,#374151)"></div>
+        <div class="sc-thumb" style="background:#F5F5F7">
+          <div class="sc-thumb-bg">🏠</div>
+          <div class="sc-emoji">🏠</div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-step" style="color:#374151">Main Screen</div>
+          <div class="sc-title">Dashboard</div>
+          <div class="sc-desc">Continue learning, streak, goal ring, recommendations</div>
+        </div>
+        <div class="sc-launch">
+          <span class="sc-launch-label">Open screen</span>
+          <div class="sc-launch-arrow"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </a>
+
+      <a class="screen-card" href="05-scenario-detail.html">
+        <div class="sc-band" style="background:linear-gradient(90deg,#1A5FA8,#0369A1)"></div>
+        <div class="sc-thumb" style="background:var(--tile-blue)">
+          <div class="sc-thumb-bg">👶</div>
+          <div class="sc-emoji">👶</div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-step" style="color:var(--tile-blue-ink)">Scenario</div>
+          <div class="sc-title">Scenario Detail</div>
+          <div class="sc-desc">Vocabulary, phrases, emergency, cultural tips</div>
+        </div>
+        <div class="sc-launch">
+          <span class="sc-launch-label">Open screen</span>
+          <div class="sc-launch-arrow"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- Feature screens -->
+  <div class="section">
+    <div class="section-title">Features</div>
+    <div class="screen-grid">
+
+      <a class="screen-card" href="06-flashcards.html">
+        <div class="sc-band" style="background:linear-gradient(90deg,#2563EB,#7C3AED,#DB2777)"></div>
+        <div class="sc-thumb" style="background:linear-gradient(145deg,#DCEEFB,#EDE8FB)">
+          <div class="sc-emoji">🃏</div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-step" style="color:#2563EB">Learning</div>
+          <div class="sc-title">Flashcards</div>
+          <div class="sc-desc">Swipe, flip, gradient cards, audio, completion</div>
+        </div>
+        <div class="sc-launch">
+          <span class="sc-launch-label">Open screen</span>
+          <div class="sc-launch-arrow"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </a>
+
+      <a class="screen-card" href="07-buddy-mode.html">
+        <div class="sc-band" style="background:linear-gradient(90deg,#141414,#10B981)"></div>
+        <div class="sc-thumb" style="background:#141414">
+          <div class="sc-emoji">🗣️</div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-step" style="color:#10B981">Translation</div>
+          <div class="sc-title">Buddy Mode</div>
+          <div class="sc-desc">Live translator, loud speaker, phrase packs</div>
+        </div>
+        <div class="sc-launch">
+          <span class="sc-launch-label">Open screen</span>
+          <div class="sc-launch-arrow"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </a>
+
+      <a class="screen-card" href="08-profile.html">
+        <div class="sc-band" style="background:linear-gradient(90deg,#F59E0B,#F43F5E)"></div>
+        <div class="sc-thumb" style="background:linear-gradient(145deg,#FEF7D0,#FDE8EF)">
+          <div class="sc-emoji">✨</div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-step" style="color:#F59E0B">Account</div>
+          <div class="sc-title">Profile</div>
+          <div class="sc-desc">Stats, settings, achievements, voice, mode switch</div>
+        </div>
+        <div class="sc-launch">
+          <span class="sc-launch-label">Open screen</span>
+          <div class="sc-launch-arrow"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

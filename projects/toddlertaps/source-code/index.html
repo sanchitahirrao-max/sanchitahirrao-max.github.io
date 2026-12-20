@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToddlerTaps 🎹</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', Arial, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+        }
+
+        /* ── Name Screen ── */
+        #name-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            gap: 34px;
+            padding: 40px 20px;
+        }
+
+        #name-screen h1 {
+            font-size: clamp(1.8rem, 5vw, 4rem);
+            color: white;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            text-align: center;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .form-label {
+            font-size: clamp(1.1rem, 3vw, 1.6rem);
+            color: rgba(255,255,255,0.92);
+            font-weight: bold;
+        }
+
+        #name-input {
+            font-size: clamp(1.3rem, 3.5vw, 2.2rem);
+            font-family: inherit;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 60px;
+            outline: none;
+            text-align: center;
+            color: #333;
+            width: min(500px, 88vw);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+        }
+
+        .mode-btn {
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            font-family: inherit;
+            padding: 16px 28px;
+            border: none;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.28);
+            transition: transform 0.15s, box-shadow 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mode-btn:hover, .mode-btn:active {
+            transform: scale(1.07);
+            box-shadow: 0 10px 36px rgba(0,0,0,0.36);
+        }
+
+        .key-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.25);
+            border: 1.5px solid rgba(255,255,255,0.45);
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 0 4px;
+            flex-shrink: 0;
+        }
+
+        /* ── Play Screen ── */
+        #play-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            transition: background 0.4s ease;
+            position: relative;
+            cursor: default;
+        }
+
+        /* Welcome banner */
+        #welcome-banner {
+            padding: 14px 20px;
+            text-align: center;
+            background: rgba(0,0,0,0.15);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #welcome-banner h2 {
+            font-size: clamp(1.1rem, 3.2vw, 2.4rem);
+            color: white;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }
+
+        /* Home button — top right of banner */
+        #home-btn {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: clamp(0.75rem, 1.8vw, 1rem);
+            font-family: inherit;
+            background: rgba(255,255,255,0.22);
+            color: white;
+            border: 1.5px solid rgba(255,255,255,0.4);
+            border-radius: 30px;
+            padding: 7px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s, transform 0.15s;
+            white-space: nowrap;
+        }
+
+        #home-btn:hover {
+            background: rgba(255,255,255,0.36);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        /* ── Bottom-left instructions panel ── */
+        #instructions-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: clamp(220px, 22vw, 300px);
+            background: rgba(0,0,0,0.48);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.12);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            z-index: 10;
+        }
+
+        .panel-title {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.55);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .panel-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+        }
+
+        .panel-icon {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            flex-shrink: 0;
+            width: 18px;
+            text-align: center;
+        }
+
+        .panel-text {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .panel-key {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.92);
+            font-weight: bold;
+            line-height: 1.3;
+        }
+
+        .panel-desc {
+            font-size: 0.68rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.3;
+        }
+
+        .panel-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .panel-tip {
+            font-size: 0.68rem;
+            color: rgba(255,220,100,0.88);
+            line-height: 1.4;
+        }
+
+        .panel-exit {
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.38);
+            line-height: 1.3;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .kbd {
+            display: inline-block;
+            background: rgba(255,255,255,0.14);
+            border: 1px solid rgba(255,255,255,0.32);
+            border-bottom: 2px solid rgba(255,255,255,0.18);
+            border-radius: 3px;
+            padding: 1px 5px;
+            font-size: 0.6rem;
+            font-family: monospace;
+            color: rgba(255,255,255,0.82);
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+
+        .kbd-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            margin-top: 4px;
+        }
+
+        /* ── Display area ── */
+        #display-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 20px 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── Key Card ── */
+        .key-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            max-width: 100%;
+        }
+
+        @keyframes popIn {
+            0%   { transform: scale(0.15) rotate(-6deg); opacity: 0; }
+            100% { transform: scale(1)    rotate(0deg);  opacity: 1; }
+        }
+
+        /* Animal photo */
+        .animal-photo-wrap {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .animal-photo {
+            max-height: 55vh;
+            max-width: 85vw;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 20px;
+        }
+
+        .animal-emoji-fallback {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .key-letter {
+            color: white;
+            text-shadow: 0 6px 28px rgba(0,0,0,0.3);
+            line-height: 1;
+            font-weight: bold;
+        }
+
+        .key-label {
+            color: white;
+            text-shadow: 0 3px 12px rgba(0,0,0,0.25);
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .key-sublabel {
+            color: rgba(255,255,255,0.88);
+            text-align: center;
+            font-style: italic;
+            line-height: 1.3;
+        }
+
+        .key-count {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            max-width: 85vw;
+            line-height: 1.3;
+        }
+
+        .idle-prompt {
+            font-size: clamp(1.6rem, 4.5vw, 3.2rem);
+            color: rgba(255,255,255,0.78);
+            text-align: center;
+            animation: pulse 2.2s ease-in-out infinite;
+            padding: 0 24px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.55; transform: scale(1); }
+            50%       { opacity: 1;    transform: scale(1.04); }
+        }
+
+        /* Escape dots */
+        #escape-dots {
+            position: fixed;
+            bottom: 22px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            opacity: 0.5;
+        }
+
+        .esc-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            transition: background 0.3s;
+        }
+
+        .esc-dot.lit { background: rgba(255,255,255,0.92); }
+
+        /* Goodbye */
+        .bye-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .bye-wave { font-size: clamp(4rem, 15vw, 10rem); }
+        .bye-name { font-size: clamp(2rem, 6vw, 4rem); color: white; font-weight: bold; text-shadow: 0 4px 16px rgba(0,0,0,.2); text-align: center; }
+        .bye-sub  { font-size: clamp(1.2rem, 3.5vw, 2rem); color: rgba(255,255,255,.85); text-align: center; }
+
+        /* ── Home buttons row ── */
+        .home-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ── Paint Screen ── */
+        #paint-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #paint-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            flex-shrink: 0;
+        }
+
+        #paint-title {
+            font-size: clamp(1rem, 3vw, 1.8rem);
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .paint-header-btn {
+            font-size: clamp(0.8rem, 2vw, 1.1rem);
+            font-family: inherit;
+            background: rgba(255,255,255,0.22);
+            color: white;
+            border: 1.5px solid rgba(255,255,255,0.4);
+            border-radius: 30px;
+            padding: 8px 18px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            white-space: nowrap;
+        }
+
+        .paint-header-btn:hover { background: rgba(255,255,255,0.36); transform: scale(1.05); }
+
+        #paint-canvas {
+            flex: 1;
+            display: block;
+            cursor: crosshair;
+            touch-action: none;
+            width: 100%;
+        }
+
+        #paint-toolbar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            flex-shrink: 0;
+        }
+
+        #color-palette {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .color-swatch {
+            width: clamp(34px, 6.5vw, 50px);
+            height: clamp(34px, 6.5vw, 50px);
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.35);
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+            flex-shrink: 0;
+        }
+
+        .color-swatch:hover { transform: scale(1.18); }
+
+        .color-swatch.active {
+            border-color: white;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.5);
+            transform: scale(1.2);
+        }
+
+        #paint-tools {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brush-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(36px, 7vw, 52px);
+            height: clamp(36px, 7vw, 52px);
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: 2.5px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: transform 0.15s, background 0.15s, border-color 0.15s;
+            flex-shrink: 0;
+        }
+
+        .brush-btn:hover { transform: scale(1.1); background: rgba(255,255,255,0.32); }
+
+        .brush-btn.active {
+            background: rgba(255,255,255,0.42);
+            border-color: white;
+            transform: scale(1.12);
+        }
+
+        .brush-dot { border-radius: 50%; background: white; }
+
+        #eraser-btn {
+            width: clamp(36px, 7vw, 52px);
+            height: clamp(36px, 7vw, 52px);
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: 2.5px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            font-size: clamp(1.1rem, 2.8vw, 1.6rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, background 0.15s, border-color 0.15s;
+            flex-shrink: 0;
+        }
+
+        #eraser-btn:hover { transform: scale(1.1); background: rgba(255,255,255,0.32); }
+        #eraser-btn.active { background: rgba(255,255,255,0.42); border-color: white; }
+
+        /* ── Color Screen ── */
+        #color-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            transition: background-color 0.45s ease;
+            cursor: pointer;
+        }
+
+        .color-screen-header {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        #color-home-btn {
+            pointer-events: all;
+            font-size: clamp(0.75rem, 1.8vw, 1rem);
+            font-family: inherit;
+            background: rgba(0,0,0,0.2);
+            color: white;
+            border: 1.5px solid rgba(255,255,255,0.4);
+            border-radius: 30px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            white-space: nowrap;
+        }
+
+        #color-home-btn:hover { background: rgba(0,0,0,0.35); transform: scale(1.05); }
+
+        #color-display {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #color-display-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            padding: 0 30px;
+            text-align: center;
+        }
+
+        .color-emoji-el {
+            font-size: clamp(6rem, 22vmin, 14rem);
+            line-height: 1;
+            animation: colorPop 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .color-name-el {
+            font-size: clamp(3.5rem, 14vmin, 9rem);
+            font-weight: bold;
+            line-height: 1;
+            animation: colorPop 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.05s forwards;
+            opacity: 0;
+        }
+
+        .color-hint-el {
+            font-size: clamp(1.2rem, 4vmin, 2.4rem);
+            font-style: italic;
+            animation: colorFadeIn 0.5s ease 0.25s forwards;
+            opacity: 0;
+        }
+
+        @keyframes colorPop {
+            0%   { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+            100% { transform: scale(1)   rotate(0deg);  opacity: 1; }
+        }
+
+        @keyframes colorFadeIn {
+            0%   { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 0.88; transform: translateY(0); }
+        }
+
+        #color-footer {
+            padding: 16px 16px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        #color-dots-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.35);
+            transition: background 0.3s, transform 0.3s;
+        }
+
+        .color-dot.active {
+            background: white;
+            transform: scale(1.5);
+        }
+
+        #color-tap-hint {
+            font-size: clamp(0.72rem, 1.8vw, 0.95rem);
+            color: rgba(255,255,255,0.55);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Name Screen ── -->
+<div id="name-screen">
+    <h1>🌟 ToddlerTaps! 🌟</h1>
+
+    <div class="form-group">
+        <div class="form-label">What's your name?</div>
+        <input id="name-input" type="text" placeholder="Type your name here…"
+            maxlength="20" autocomplete="off" spellcheck="false" />
+    </div>
+
+    <div class="home-buttons">
+        <button class="mode-btn" style="background:#34C759" onclick="startPlay('animals')">🐾 Animal Mode <span class="key-badge">1</span></button>
+        <button class="mode-btn" style="background:#FF3B30" onclick="startPlay('fruits')">🍎 Fruit Mode <span class="key-badge">2</span></button>
+        <button class="mode-btn" style="background:#30A14E" onclick="startPlay('vegetables')">🥦 Veggie Mode <span class="key-badge">3</span></button>
+        <button class="mode-btn" style="background:#007AFF" onclick="startPlay('things')">🏠 Things Mode <span class="key-badge">4</span></button>
+        <button class="mode-btn" style="background:#4ECDC4" onclick="enterPaintMode()">🎨 Paint <span class="key-badge">5</span></button>
+        <button class="mode-btn" style="background:#FF9500" onclick="enterColorMode()">🌈 Colors <span class="key-badge">6</span></button>
+    </div>
+</div>
+
+<!-- ── Play Screen ── -->
+<div id="play-screen">
+
+    <!-- Banner with Home button -->
+    <div id="welcome-banner">
+        <h2 id="welcome-text"></h2>
+        <button id="home-btn" onclick="goHome()">🏠 Home</button>
+    </div>
+
+    <!-- Always-visible instructions (bottom-left) -->
+    <div id="instructions-panel">
+        <div class="panel-title">🎹 How to play</div>
+        <div id="panel-rows"></div>
+        <div class="panel-divider"></div>
+        <div class="panel-tip" id="panel-tip"></div>
+        <div class="panel-divider"></div>
+        <div class="panel-exit" id="panel-exit"></div>
+    </div>
+
+    <!-- Main display -->
+    <div id="display-area">
+        <div class="idle-prompt">Press any key to start! 🎹</div>
+    </div>
+
+    <!-- Escape progress dots (bottom-right) -->
+    <div id="escape-dots">
+        <div class="esc-dot" id="dot1"></div>
+        <div class="esc-dot" id="dot2"></div>
+        <div class="esc-dot" id="dot3"></div>
+    </div>
+
+</div>
+
+<!-- ── Paint Screen ── -->
+<div id="paint-screen">
+
+    <div id="paint-header">
+        <button class="paint-header-btn" onclick="goHomeFromPaint()">🏠 Home</button>
+        <div id="paint-title">🎨 Paint Time!</div>
+        <button class="paint-header-btn" onclick="clearCanvas()">🗑️ Clear</button>
+    </div>
+
+    <canvas id="paint-canvas"></canvas>
+
+    <div id="paint-toolbar">
+        <div id="color-palette"></div>
+        <div id="paint-tools">
+            <button class="brush-btn" data-size="10" onclick="selectBrush(10,this)">
+                <div class="brush-dot" style="width:8px;height:8px"></div>
+            </button>
+            <button class="brush-btn active" data-size="28" onclick="selectBrush(28,this)">
+                <div class="brush-dot" style="width:16px;height:16px"></div>
+            </button>
+            <button class="brush-btn" data-size="52" onclick="selectBrush(52,this)">
+                <div class="brush-dot" style="width:26px;height:26px"></div>
+            </button>
+            <button id="eraser-btn" onclick="toggleEraser(this)" title="Eraser">🧹</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── Color Screen ── -->
+<div id="color-screen">
+    <div class="color-screen-header">
+        <button id="color-home-btn" onclick="goHomeFromColor()">🏠 Home</button>
+    </div>
+    <div id="color-display">
+        <div id="color-display-inner"></div>
+    </div>
+    <div id="color-footer">
+        <div id="color-dots-row"></div>
+        <div id="color-tap-hint">Tap anywhere · ← → to navigate</div>
+    </div>
+</div>
+
+<script>
+    /* ── Animal data ── */
+    const ANIMALS = {
+        A: { emoji:'🐜', name:'Ant',         wiki:'Ant',                fact:'Ants can carry 50× their own weight!' },
+        B: { emoji:'🐻', name:'Bear',        wiki:'Brown bear',         fact:'Bears love to catch fish in rivers!' },
+        C: { emoji:'🐱', name:'Cat',         wiki:'Cat',                fact:'Cats sleep up to 16 hours a day!' },
+        D: { emoji:'🐶', name:'Dog',         wiki:'Dog',                fact:'Dogs have an incredible sense of smell!' },
+        E: { emoji:'🐘', name:'Elephant',    wiki:'African elephant',   fact:'Elephants never forget — they have great memories!' },
+        F: { emoji:'🐟', name:'Fish',        wiki:'Fish',               fact:'There are more fish species than all other vertebrates combined!' },
+        G: { emoji:'🦒', name:'Giraffe',     wiki:'Giraffe',            fact:'Giraffes are the tallest animals on Earth!' },
+        H: { emoji:'🦛', name:'Hippo',       wiki:'Hippopotamus',       fact:'Hippos can hold their breath for 5 minutes!' },
+        I: { emoji:'🐛', name:'Inchworm',    wiki:'Caterpillar',        fact:'Inchworms grow up to become beautiful moths!' },
+        J: { emoji:'🐆', name:'Jaguar',      wiki:'Jaguar',             fact:'Jaguars are powerful swimmers!' },
+        K: { emoji:'🦘', name:'Kangaroo',    wiki:'Kangaroo',           fact:'Baby kangaroos are called joeys!' },
+        L: { emoji:'🦁', name:'Lion',        wiki:'Lion',               fact:"A lion's roar can be heard 8 km away!" },
+        M: { emoji:'🐵', name:'Monkey',      wiki:'Monkey',             fact:'Monkeys use tools and can count!' },
+        N: { emoji:'🦎', name:'Newt',        wiki:'Newt',               fact:'Newts can regrow their lost tails!' },
+        O: { emoji:'🐙', name:'Octopus',     wiki:'Octopus',            fact:'Octopuses have 3 hearts and blue blood!' },
+        P: { emoji:'🐧', name:'Penguin',     wiki:'Penguin',            fact:"Penguins can't fly but are amazing swimmers!" },
+        Q: { emoji:'🦆', name:'Duck',        wiki:'Mallard',            fact:'Ducks waterproof their feathers with special oil!' },
+        R: { emoji:'🐰', name:'Rabbit',      wiki:'Rabbit',             fact:"A rabbit's teeth never stop growing!" },
+        T: { emoji:'🐯', name:'Tiger',       wiki:'Tiger',              fact:'No two tigers have the same stripe pattern!' },
+        U: { emoji:'🦄', name:'Unicorn',     wiki:'White horse',        fact:'Unicorns are magical creatures from old stories!' },
+        V: { emoji:'🦅', name:'Vulture',     wiki:'Vulture',            fact:'Vultures can soar for hours without flapping!' },
+        W: { emoji:'🐋', name:'Whale',       wiki:'Blue whale',         fact:'Blue whales are the largest animals that ever lived!' },
+        X: { emoji:'🐠', name:'X-ray Fish',  wiki:'X-ray tetra',        fact:'X-ray fish have a see-through body!' },
+        Y: { emoji:'🐂', name:'Yak',         wiki:'Yak',                fact:'Yaks live in cold, snowy mountains!' },
+        Z: { emoji:'🦓', name:'Zebra',       wiki:'Zebra',              fact:'Every zebra has a completely unique stripe pattern!' },
+    };
+
+    const NUM_WORDS  = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'];
+    const NUM_EMOJIS = ['🫧','⭐','❤️','🔺','🟡','🟦','💎','🌟','🟣','🎈'];
+    const SHAPE_POOL = ['🔴','🟠','🟡','🟢','🔵','🟣','⭐','💫','✨','🌟','💥','🌸','🍀','🦋','🌈','🎯'];
+
+    const FRUITS = {
+        A: { emoji:'🍎', name:'Apple',      wiki:'Apple',                  fact:'Apples float in water because they are 25% air!' },
+        B: { emoji:'🍌', name:'Banana',     wiki:'Banana',                 fact:'Bananas are slightly curved so they fit perfectly in your hand!' },
+        C: { emoji:'🍒', name:'Cherry',     wiki:'Cherry',                 fact:'Cherries grow in pairs on a tree!' },
+        D: { emoji:'🍈', name:'Date',       wiki:'Date palm',              fact:'Dates are one of the sweetest fruits in the world!' },
+        E: { emoji:'🫐', name:'Elderberry', wiki:'Elderberry',             fact:'Elderberries are tiny dark purple berries full of vitamins!' },
+        F: { emoji:'🍑', name:'Fig',        wiki:'Common fig',             fact:'Figs are soft, sweet and have crunchy little seeds inside!' },
+        G: { emoji:'🍇', name:'Grape',      wiki:'Grape',                  fact:'Grapes grow in big bunches called clusters!' },
+        H: { emoji:'🍈', name:'Honeydew',   wiki:'Honeydew (melon)',       fact:'Honeydew melons are 90% water!' },
+        I: { emoji:'🍈', name:'Ice Apple',  wiki:'Borassus flabellifer',   fact:'Ice apples taste sweet and cool — perfect for hot days!' },
+        J: { emoji:'🍋', name:'Jackfruit',  wiki:'Jackfruit',              fact:'Jackfruit is the biggest fruit that grows on trees!' },
+        K: { emoji:'🥝', name:'Kiwi',       wiki:'Kiwifruit',              fact:'Kiwis have more vitamin C than oranges!' },
+        L: { emoji:'🍋', name:'Lemon',      wiki:'Lemon',                  fact:'Lemons are super sour — and make great lemonade!' },
+        M: { emoji:'🥭', name:'Mango',      wiki:'Mango',                  fact:'Mangoes are the most eaten fruit in the world!' },
+        N: { emoji:'🍑', name:'Nectarine',  wiki:'Nectarine',              fact:'Nectarines are like peaches but smooth, not fuzzy!' },
+        O: { emoji:'🍊', name:'Orange',     wiki:'Orange (fruit)',          fact:'Oranges peel apart into sections called segments!' },
+        P: { emoji:'🍐', name:'Pear',       wiki:'Pear',                   fact:'Pears are shaped a bit like a snowman!' },
+        Q: { emoji:'🍋', name:'Quince',     wiki:'Quince',                 fact:'Quinces look like lumpy yellow apples!' },
+        R: { emoji:'🍓', name:'Raspberry',  wiki:'Raspberry',              fact:'Raspberries are made up of tiny little bubbles!' },
+        S: { emoji:'🍓', name:'Strawberry', wiki:'Strawberry',             fact:'Strawberries have their seeds on the outside!' },
+        T: { emoji:'🍊', name:'Tangerine',  wiki:'Tangerine',              fact:'Tangerines are little oranges that peel very easily!' },
+        U: { emoji:'🫐', name:'Ugli Fruit', wiki:'Ugli fruit',             fact:'Ugli fruit is wrinkly outside but sweet inside!' },
+        V: { emoji:'🍇', name:'Vine Fruit', wiki:'Grape',                  fact:'Grapes and kiwis are fruits that grow on vines!' },
+        W: { emoji:'🍉', name:'Watermelon', wiki:'Watermelon',             fact:'Watermelons are 92% water — perfect for hot days!' },
+        X: { emoji:'🍑', name:'Ximenia',    wiki:'Ximenia caffra',         fact:'Ximenia is a small tropical fruit with a big flavour!' },
+        Y: { emoji:'🍋', name:'Yuzu',       wiki:'Yuzu',                   fact:'Yuzu is a tiny bumpy citrus fruit from Japan!' },
+        Z: { emoji:'🫐', name:'Ziziphus',   wiki:'Jujube',                 fact:'Ziziphus berries are also called jujubes!' },
+    };
+
+    const VEGETABLES = {
+        A: { emoji:'🥑', name:'Avocado',    wiki:'Avocado',                fact:'Avocados are actually fruits that we eat like vegetables!' },
+        B: { emoji:'🥦', name:'Broccoli',   wiki:'Broccoli',               fact:'Broccoli is a flower that we eat before it blooms!' },
+        C: { emoji:'🥕', name:'Carrot',     wiki:'Carrot',                 fact:'Carrots can be orange, purple, red or white!' },
+        D: { emoji:'🧄', name:'Daikon',     wiki:'Daikon',                 fact:'Daikon is a giant white radish from Japan!' },
+        E: { emoji:'🍆', name:'Eggplant',   wiki:'Eggplant',               fact:'Eggplant is purple outside and white and spongy inside!' },
+        F: { emoji:'🫑', name:'Fennel',     wiki:'Fennel',                 fact:'Fennel smells wonderful and tastes a little like liquorice!' },
+        G: { emoji:'🧄', name:'Garlic',     wiki:'Garlic',                 fact:'Garlic is used in cooking all around the world!' },
+        H: { emoji:'🌿', name:'Herbs',      wiki:'Herb',                   fact:'Herbs like mint and basil make food smell amazing!' },
+        I: { emoji:'🥬', name:'Iceberg',    wiki:'Iceberg lettuce',        fact:'Iceberg lettuce is mostly water and makes a satisfying crunch!' },
+        J: { emoji:'🌶️', name:'Jalapeño',  wiki:'Jalapeño',               fact:'Jalapeños are spicy hot chilli peppers!' },
+        K: { emoji:'🥬', name:'Kale',       wiki:'Kale',                   fact:'Kale is packed with vitamins and keeps you strong!' },
+        L: { emoji:'🥬', name:'Lettuce',    wiki:'Lettuce',                fact:'Lettuce is 95% water — almost like drinking a salad!' },
+        M: { emoji:'🍄', name:'Mushroom',   wiki:'Mushroom',               fact:'Mushrooms are fungi — not plants or animals!' },
+        N: { emoji:'🌿', name:'Nori',       wiki:'Nori',                   fact:'Nori is dried seaweed used to wrap sushi!' },
+        O: { emoji:'🧅', name:'Onion',      wiki:'Onion',                  fact:'Onions make you cry because of a special chemical inside!' },
+        P: { emoji:'🥔', name:'Potato',     wiki:'Potato',                 fact:'Potatoes were the first food grown in space!' },
+        Q: { emoji:'🌿', name:'Quinoa',     wiki:'Quinoa',                 fact:'Quinoa seeds are tiny but packed with protein!' },
+        R: { emoji:'🌹', name:'Radish',     wiki:'Radish',                 fact:'Radishes grow underground and come in red, white or purple!' },
+        S: { emoji:'🌿', name:'Spinach',    wiki:'Spinach',                fact:'Spinach made Popeye very strong in the cartoons!' },
+        T: { emoji:'🍅', name:'Tomato',     wiki:'Tomato',                 fact:'Tomatoes are scientifically fruits but cooked like veggies!' },
+        U: { emoji:'🟣', name:'Ube',        wiki:'Dioscorea alata',        fact:'Ube is a bright purple yam from the Philippines!' },
+        V: { emoji:'🥦', name:'Veggies',    wiki:'Vegetable',              fact:'Eating a rainbow of vegetables keeps you healthy!' },
+        W: { emoji:'🥦', name:'Watercress', wiki:'Watercress',             fact:'Watercress grows in or near flowing water!' },
+        X: { emoji:'🥬', name:'Xigua',      wiki:'Watermelon',             fact:'Xigua is the Chinese word for watermelon!' },
+        Y: { emoji:'🍠', name:'Yam',        wiki:'Yam (vegetable)',        fact:'Yams can grow over 1 metre long!' },
+        Z: { emoji:'🥒', name:'Zucchini',   wiki:'Zucchini',               fact:'Zucchinis grow very big if left on the plant too long!' },
+    };
+
+    const EVERYDAY = {
+        A: { emoji:'✈️', name:'Airplane',  wiki:'Fixed-wing aircraft',    fact:'Airplanes fly as high as 12 km above the ground!' },
+        B: { emoji:'⚽', name:'Ball',      wiki:'Association football',   fact:'Balls come in all sizes — from tiny marbles to huge beachballs!' },
+        C: { emoji:'🚗', name:'Car',       wiki:'Car',                    fact:'Cars have four wheels and an engine to move them!' },
+        D: { emoji:'🚪', name:'Door',      wiki:'Door',                   fact:'Doors help keep us warm and our homes safe!' },
+        E: { emoji:'✉️', name:'Envelope',  wiki:'Envelope',               fact:'Before email, people sent letters inside envelopes!' },
+        F: { emoji:'🍴', name:'Fork',      wiki:'Fork',                   fact:'Forks were invented so we would not burn our fingers!' },
+        G: { emoji:'🎸', name:'Guitar',    wiki:'Guitar',                 fact:'A guitar has 6 strings that vibrate to make music!' },
+        H: { emoji:'🏠', name:'House',     wiki:'House',                  fact:'Houses protect us from rain, wind and cold!' },
+        I: { emoji:'🍦', name:'Ice Cream', wiki:'Ice cream',              fact:'Ice cream was invented in China over 1,000 years ago!' },
+        J: { emoji:'🫙', name:'Jar',       wiki:'Jar',                    fact:'Jars keep food fresh and stop it from going bad!' },
+        K: { emoji:'🔑', name:'Key',       wiki:'Key (lock)',             fact:'Every lock has its very own matching key!' },
+        L: { emoji:'💡', name:'Light',     wiki:'Incandescent light bulb',fact:'A light bulb turns electricity into light and a little heat!' },
+        M: { emoji:'🌙', name:'Moon',      wiki:'Moon',                   fact:'The Moon is 384,000 km away from Earth!' },
+        N: { emoji:'📓', name:'Notebook',  wiki:'Notebook',               fact:'Writing in a notebook helps us remember great ideas!' },
+        O: { emoji:'🎶', name:'Orchestra', wiki:'Orchestra',              fact:'An orchestra has over 100 musicians playing together!' },
+        P: { emoji:'📱', name:'Phone',     wiki:'Smartphone',             fact:'Modern phones are tiny computers that fit in your pocket!' },
+        Q: { emoji:'👑', name:'Queen',     wiki:'Crown (headgear)',       fact:'Queens and kings wear beautiful golden crowns!' },
+        R: { emoji:'🌈', name:'Rainbow',   wiki:'Rainbow',                fact:'Rainbows appear when sunlight shines through raindrops!' },
+        S: { emoji:'☀️', name:'Sun',       wiki:'Sun',                    fact:'The Sun is a giant star 150 million km from Earth!' },
+        T: { emoji:'🌳', name:'Tree',      wiki:'Tree',                   fact:'Trees can live for hundreds or even thousands of years!' },
+        U: { emoji:'☂️', name:'Umbrella',  wiki:'Umbrella',               fact:'Umbrellas were first used to block the sun, not rain!' },
+        V: { emoji:'🎻', name:'Violin',    wiki:'Violin',                 fact:'A violin makes sound when a bow rubs its 4 strings!' },
+        W: { emoji:'⌚', name:'Watch',     wiki:'Watch',                  fact:'A watch counts 86,400 seconds every single day!' },
+        X: { emoji:'🎁', name:'Xmas Gift', wiki:'Christmas',              fact:'Giving gifts is a wonderful way to show someone you care!' },
+        Y: { emoji:'🪀', name:'Yo-Yo',     wiki:'Yo-yo',                  fact:'Yo-yos have been popular toys for over 2,500 years!' },
+        Z: { emoji:'⚡', name:'Zap',       wiki:'Lightning',              fact:'Lightning is a giant electric spark from the sky!' },
+    };
+
+    const CATEGORY_DATA = { animals: ANIMALS, fruits: FRUITS, vegetables: VEGETABLES, things: EVERYDAY };
+    const CATEGORY_LABELS = {
+        animals: { icon:'🐾', title:'Animal Mode', color:'#34C759' },
+        fruits:  { icon:'🍎', title:'Fruit Mode',  color:'#FF3B30' },
+        vegetables: { icon:'🥦', title:'Veggie Mode', color:'#30A14E' },
+        things:  { icon:'🏠', title:'Things Mode', color:'#007AFF' },
+    };
+
+    const BG_COLORS = [
+        'linear-gradient(135deg,#FF6B6B,#FF8E53)',
+        'linear-gradient(135deg,#4ECDC4,#44A0A8)',
+        'linear-gradient(135deg,#A8E063,#56AB2F)',
+        'linear-gradient(135deg,#DDA0DD,#C879E0)',
+        'linear-gradient(135deg,#F7DC6F,#E8A020)',
+        'linear-gradient(135deg,#48C9B0,#1ABC9C)',
+        'linear-gradient(135deg,#85C1E9,#2980B9)',
+        'linear-gradient(135deg,#FAD7A0,#E67E22)',
+        'linear-gradient(135deg,#F1948A,#C0392B)',
+        'linear-gradient(135deg,#B0C4DE,#5499C7)',
+    ];
+
+    /* ── Age config ── */
+    const AGE_CONFIG = [
+        {
+            label: '18 months',
+            desc:  '🍼 Perfect for little explorers!',
+            letterMode: 'photo-only',
+            numberMode: 'shapes-only',
+            photoSize: '62vmin',
+            panel: {
+                rows: [
+                    { icon:'🔤', key:'Letters  A – Z',   desc:'Big real animal photo' },
+                    { icon:'🔢', key:'Numbers  0 – 9',   desc:'Colourful shapes' },
+                    { icon:'🕹️', key:'Arrow keys',       desc:'Move the animal around!' },
+                ],
+                tip: 'Point at the photo and say the animal name aloud together',
+                exit: 'Press Escape 3 times to exit',
+            },
+        },
+        {
+            label: '2 years',
+            desc:  '🧸 Simple words and big pictures!',
+            letterMode: 'photo-name',
+            numberMode: 'count-simple',
+            photoSize: '52vmin',
+            panel: {
+                rows: [
+                    { icon:'🔤', key:'Letters  A – Z',   desc:'Animal photo + its name' },
+                    { icon:'🔢', key:'Numbers  0 – 9',   desc:'Big number + count together' },
+                    { icon:'🕹️', key:'Arrow keys',       desc:'Move the animal around!' },
+                ],
+                tip: 'Ask "What animal is this?" and wait for the answer',
+                exit: 'Press Escape 3 times to exit',
+            },
+        },
+        {
+            label: '3 years',
+            desc:  '🎨 Letters, animals and counting!',
+            letterMode: 'letter-photo-name',
+            numberMode: 'count-word',
+            photoSize: '40vmin',
+            panel: {
+                rows: [
+                    { icon:'🔤', key:'Letters  A – Z',   desc:'"A is for Ant" + photo' },
+                    { icon:'🔢', key:'Numbers  0 – 9',   desc:'Count + learn the word' },
+                    { icon:'🕹️', key:'Arrow keys',       desc:'Move the animal around!' },
+                ],
+                tip: '"Can you find A for Ant? Press the A key!"',
+                exit: 'Press Escape 3 times to exit',
+            },
+        },
+        {
+            label: '4 years',
+            desc:  '📚 Letters, words and fun facts!',
+            letterMode: 'full',
+            numberMode: 'count-full',
+            photoSize: '34vmin',
+            panel: {
+                rows: [
+                    { icon:'🔤', key:'Letters  A – Z',   desc:'Photo + "A is for Ant" + fun fact' },
+                    { icon:'🔢', key:'Numbers  0 – 9',   desc:'Count + spell the number' },
+                    { icon:'🕹️', key:'Arrow keys',       desc:'Guide the animal around!' },
+                ],
+                tip: 'Read the animal fact aloud — "Did you know…?"',
+                exit: 'Press Escape 3 times to exit',
+            },
+        },
+    ];
+
+    /* ── State ── */
+    let childName    = '';
+    let ageIndex     = 3;
+    let bgIndex      = 0;
+    let escCount     = 0;
+    let escTimer     = null;
+    let isLoading    = false;
+    let gameAnimal   = null;
+    let gameX        = 50;
+    let gameY        = 50;
+    let inGame       = false;
+    let currentMode  = 'animals';
+    const imageCache = {};
+
+    /* ── Start ── */
+    document.getElementById('name-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') startPlay('animals');
+    });
+
+    /* Home-screen keyboard shortcuts (1–6) when name input is not focused */
+    document.addEventListener('keydown', e => {
+        if (document.getElementById('name-screen').style.display === 'none') return;
+        if (document.activeElement === document.getElementById('name-input')) return;
+        const shortcuts = { '1':'animals','2':'fruits','3':'vegetables','4':'things' };
+        if (shortcuts[e.key]) { startPlay(shortcuts[e.key]); return; }
+        if (e.key === '5') { enterPaintMode(); return; }
+        if (e.key === '6') { enterColorMode(); return; }
+    });
+
+    async function startPlay(mode = 'animals') {
+        const raw = document.getElementById('name-input').value.trim();
+        if (!raw) { document.getElementById('name-input').focus(); return; }
+        childName   = raw;
+        currentMode = mode;
+
+        document.getElementById('name-screen').style.display = 'none';
+        const ps = document.getElementById('play-screen');
+        ps.style.display = 'flex';
+        ps.style.background = BG_COLORS[0];
+
+        const cfg   = AGE_CONFIG[ageIndex];
+        const label = CATEGORY_LABELS[mode];
+        document.getElementById('welcome-text').textContent =
+            `Hello, ${childName}! 🌟  ·  ${label.icon} ${label.title}`;
+
+        populatePanel(cfg.panel);
+        document.documentElement.requestFullscreen?.().catch(() => {});
+        escCount = 0;
+        renderDots();
+        bgIndex = 0;
+
+        isLoading = true;
+        const modeEmojis = { animals:'🦁 🐘 🦒', fruits:'🍎 🍌 🍓', vegetables:'🥦 🥕 🍅', things:'🏠 🚗 🌈' };
+        document.getElementById('display-area').innerHTML = `
+            <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:24px">
+                <div style="font-size:clamp(3rem,10vw,7rem);animation:pulse 1.5s ease-in-out infinite">${modeEmojis[mode]}</div>
+                <div style="font-size:clamp(1.2rem,3.5vw,2.2rem);color:rgba(255,255,255,0.9);font-weight:bold">Loading pictures…</div>
+                <div id="load-progress" style="font-size:clamp(0.9rem,2.5vw,1.4rem);color:rgba(255,255,255,0.6)">0 / 26</div>
+            </div>`;
+
+        await Promise.race([
+            prefetchImages(mode),
+            new Promise(resolve => setTimeout(resolve, 12000))
+        ]);
+
+        isLoading = false;
+        document.getElementById('display-area').innerHTML =
+            '<div class="idle-prompt">Press any key to start! 🎹</div>';
+    }
+
+    /* ── Home ── */
+    function goHome() {
+        document.exitFullscreen?.().catch(() => {});
+        document.getElementById('play-screen').style.display = 'none';
+        document.getElementById('name-screen').style.display = 'flex';
+        // Pre-fill name so parent only needs to adjust age if needed
+        document.getElementById('name-input').value = childName;
+        clearTimeout(escTimer);
+        escCount = 0;
+    }
+
+    /* ── Instructions panel ── */
+    const PANEL_KEY_GROUPS = [
+        ['A','B','C','…','Z'],
+        ['0','1','2','…','9'],
+        ['↑','↓','←','→'],
+    ];
+
+    function kbdRow(keys) {
+        return '<div class="kbd-row">' + keys.map(k => '<span class="kbd">' + k + '</span>').join('') + '</div>';
+    }
+
+    function populatePanel(p) {
+        document.getElementById('panel-rows').innerHTML = p.rows.map((r, i) => `
+            <div class="panel-row">
+                <div class="panel-icon">${r.icon}</div>
+                <div class="panel-text">
+                    <div class="panel-desc">${r.desc}</div>
+                    ${kbdRow(PANEL_KEY_GROUPS[i])}
+                </div>
+            </div>`).join('');
+        document.getElementById('panel-tip').textContent = '💡 ' + p.tip;
+        document.getElementById('panel-exit').innerHTML =
+            ['Esc','Esc','Esc'].map(k => '<span class="kbd">' + k + '</span>').join('') +
+            '<span style="margin-left:4px">× 3 to exit</span>';
+    }
+
+    /* ── Wikipedia image prefetch ── */
+    async function prefetchImages(mode) {
+        const data = CATEGORY_DATA[mode];
+        let done = 0;
+        const entries = Object.entries(data).filter(([, item]) => item.wiki);
+        const total = entries.length;
+        await Promise.allSettled(entries.map(async ([key, item]) => {
+            const cacheKey = `${mode}_${key}`;
+            if (imageCache[cacheKey]) { done++; updateLoadProgress(done, total); return; }
+            try {
+                const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(item.wiki)}&prop=pageimages&format=json&pithumbsize=600&origin=*`;
+                const resp = await fetch(url);
+                const json = await resp.json();
+                const page = Object.values(json.query.pages)[0];
+                if (page?.thumbnail?.source) imageCache[cacheKey] = page.thumbnail.source;
+            } catch { /* fall back to emoji silently */ }
+            done++;
+            updateLoadProgress(done, total);
+        }));
+    }
+
+    function updateLoadProgress(done, total) {
+        const el = document.getElementById('load-progress');
+        if (el) el.textContent = `${done} / ${total}`;
+    }
+
+    /* ── Item visual (photo or emoji fallback, works for all modes) ── */
+    function itemVisual(mode, k, size) {
+        const item = CATEGORY_DATA[mode][k];
+        if (!item) return '';
+        const { emoji, name } = item;
+        const cacheKey = `${mode}_${k}`;
+        if (imageCache[cacheKey]) {
+            return `<div class="animal-photo-wrap">
+                        <img class="animal-photo" src="${imageCache[cacheKey]}" alt="${name}"
+                             onerror="this.parentElement.innerHTML='<div class=\\'animal-emoji-fallback\\'><span style=\\'font-size:${size};line-height:1\\'>${emoji}</span></div>'" />
+                    </div>`;
+        }
+        return `<div class="animal-photo-wrap">
+                    <div class="animal-emoji-fallback"><span style="font-size:${size};line-height:1">${emoji}</span></div>
+                </div>`;
+    }
+
+    function animalVisual(k, size) { return itemVisual('animals', k, size); }
+
+    /* ── Key handler ── */
+    document.addEventListener('keydown', e => {
+        if (document.getElementById('play-screen').style.display !== 'flex') return;
+        if (isLoading) return;
+
+        if (e.key === 'Escape') {
+            escCount = Math.min(escCount + 1, 3);
+            renderDots();
+            clearTimeout(escTimer);
+            escTimer = setTimeout(() => { escCount = 0; renderDots(); }, 3000);
+            if (escCount >= 3) bye();
+            return;
+        }
+
+        if (e.ctrlKey || e.altKey || e.metaKey) { e.preventDefault(); return; }
+        e.preventDefault();
+
+        const k = e.key.toUpperCase();
+        const data = CATEGORY_DATA[currentMode];
+        if (data && data[k]) {
+            bgIndex = (bgIndex + 1) % BG_COLORS.length;
+            document.getElementById('play-screen').style.background = BG_COLORS[bgIndex];
+            renderLetter(k);
+        } else if (/^[0-9]$/.test(k)) {
+            bgIndex = (bgIndex + 1) % BG_COLORS.length;
+            document.getElementById('play-screen').style.background = BG_COLORS[bgIndex];
+            renderNumber(Number(k));
+        } else {
+            handleGameKey(k);
+        }
+    });
+
+    /* ── Render helpers ── */
+    function setCard(html) {
+        document.getElementById('display-area').innerHTML =
+            `<div class="key-card">${html}</div>`;
+    }
+
+    function renderLetter(k) {
+        gameAnimal = k; gameX = 50; gameY = 50; inGame = false;
+        const data = CATEGORY_DATA[currentMode];
+        if (!data || !data[k]) return;
+        const { name, fact } = data[k];
+        const cfg  = AGE_CONFIG[ageIndex];
+        const mode = cfg.letterMode;
+        const sz   = cfg.photoSize;
+
+        if (mode === 'photo-only') {
+            setCard(itemVisual(currentMode, k, sz));
+            return;
+        }
+        if (mode === 'photo-name') {
+            setCard(`${itemVisual(currentMode, k, sz)}<div class="key-label" style="font-size:clamp(2rem,6vmin,4rem)">${name}</div>`);
+            return;
+        }
+        if (mode === 'letter-photo-name') {
+            setCard(`
+                <div class="key-letter" style="font-size:clamp(3.5rem,12vmin,8rem)">${k}</div>
+                ${itemVisual(currentMode, k, sz)}
+                <div class="key-label" style="font-size:clamp(1.6rem,5vmin,3.2rem)">${k} is for ${name}</div>
+            `);
+            return;
+        }
+        setCard(`
+            <div class="key-letter" style="font-size:clamp(3rem,10vmin,7rem)">${k}</div>
+            ${itemVisual(currentMode, k, sz)}
+            <div class="key-label" style="font-size:clamp(1.4rem,4.5vmin,2.8rem)">${k} is for ${name}</div>
+            <div class="key-sublabel" style="font-size:clamp(0.85rem,2.5vmin,1.6rem)">${fact}</div>
+        `);
+    }
+
+    function renderNumber(n) {
+        inGame = false;
+        const emoji = NUM_EMOJIS[n];
+        const mode  = AGE_CONFIG[ageIndex].numberMode;
+        const stars = n > 0 ? Array(n).fill(emoji).join(' ') : '';
+
+        if (mode === 'shapes-only') {
+            const pick = () => SHAPE_POOL[Math.floor(Math.random() * SHAPE_POOL.length)];
+            setCard(`<div style="font-size:clamp(5rem,16vw,11rem);line-height:1">${pick()}${pick()}</div>`);
+            return;
+        }
+        if (mode === 'count-simple') {
+            setCard(`
+                <div class="key-letter" style="font-size:clamp(5rem,18vw,11rem)">${n}</div>
+                ${stars ? `<div class="key-count" style="font-size:clamp(2.5rem,8vw,5rem)">${stars}</div>` : ''}
+            `);
+            return;
+        }
+        if (mode === 'count-word') {
+            setCard(`
+                <div class="key-letter" style="font-size:clamp(4.5rem,16vw,10rem)">${n}</div>
+                ${stars ? `<div class="key-count" style="font-size:clamp(2rem,7vw,4.5rem)">${stars}</div>` : ''}
+                <div class="key-label" style="font-size:clamp(1.6rem,5vw,3.5rem)">${NUM_WORDS[n]}</div>
+            `);
+            return;
+        }
+        // count-full
+        setCard(`
+            <div class="key-letter" style="font-size:clamp(4rem,13vw,9rem)">${n}</div>
+            <div class="key-label" style="font-size:clamp(1.5rem,4.5vw,3rem)">${NUM_WORDS[n]} ${n === 0 ? '🫧' : emoji}</div>
+            ${n > 0 ? `<div class="key-count" style="font-size:clamp(1.8rem,5.5vw,3.5rem)">${stars}</div>` : ''}
+            ${n > 1 ? `<div class="key-sublabel" style="font-size:clamp(0.85rem,2.5vw,1.5rem)">Can you count to ${n}?</div>` : ''}
+        `);
+    }
+
+    /* ── Arrow-key movement game ── */
+    const MOVE_MAP = {
+        ARROWUP:'up', ARROWDOWN:'down', ARROWLEFT:'left', ARROWRIGHT:'right',
+    };
+
+    function handleGameKey(k) {
+        const dir = MOVE_MAP[k];
+        if (!dir) return;
+
+        if (!gameAnimal) {
+            const data = CATEGORY_DATA[currentMode];
+            const keys = Object.keys(data);
+            gameAnimal = keys[Math.floor(Math.random() * keys.length)];
+            gameX = 50; gameY = 50;
+        }
+
+        if (!inGame) renderGame();
+        moveGame(dir);
+    }
+
+    function renderGame() {
+        inGame = true;
+        const item = (CATEGORY_DATA[currentMode] || {})[gameAnimal] || {};
+        const { name } = item;
+        const showName = AGE_CONFIG[ageIndex].letterMode !== 'photo-only';
+        const nameTag  = showName && name
+            ? '<div class="key-label" style="font-size:clamp(1rem,3vmin,2.2rem)">' + name + '</div>'
+            : '';
+        const arrowKeys = ['↑','↓','←','→']
+            .map(a => '<span class="kbd">' + a + '</span>')
+            .join('');
+        document.getElementById('display-area').innerHTML = `
+            <div id="game-animal" style="
+                position: absolute;
+                left: ${gameX}%; top: ${gameY}%;
+                transform: translate(-50%, -50%);
+                transition: left 0.18s cubic-bezier(0.34,1.56,0.64,1),
+                            top  0.18s cubic-bezier(0.34,1.56,0.64,1);
+                display: flex; flex-direction: column;
+                align-items: center; gap: 8px;
+                pointer-events: none;
+            ">
+                ${itemVisual(currentMode, gameAnimal, '30vmin')}
+                ${nameTag}
+            </div>
+            <div style="
+                position:absolute; bottom:12px; left:50%;
+                transform:translateX(-50%);
+                display:flex; align-items:center; gap:5px;
+                opacity:0.42; pointer-events:none; white-space:nowrap;
+            ">
+                <span style="font-size:0.72rem;color:white;font-family:inherit">Use</span>
+                ${arrowKeys}
+                <span style="font-size:0.72rem;color:white;font-family:inherit">to move</span>
+            </div>`;
+    }
+
+    function moveGame(dir) {
+        const STEP = 11, MIN = 14, MAX = 86;
+        if (dir === 'up')    gameY = Math.max(MIN, gameY - STEP);
+        if (dir === 'down')  gameY = Math.min(MAX, gameY + STEP);
+        if (dir === 'left')  gameX = Math.max(MIN, gameX - STEP);
+        if (dir === 'right') gameX = Math.min(MAX, gameX + STEP);
+        const el = document.getElementById('game-animal');
+        if (el) { el.style.left = `${gameX}%`; el.style.top = `${gameY}%`; }
+    }
+
+    /* ── Escape dots ── */
+    function renderDots() {
+        [1,2,3].forEach(i =>
+            document.getElementById(`dot${i}`).classList.toggle('lit', i <= escCount)
+        );
+    }
+
+    /* ── Goodbye ── */
+    function bye() {
+        document.getElementById('play-screen').innerHTML = `
+            <div class="bye-screen">
+                <div class="bye-wave">👋</div>
+                <div class="bye-name">Goodbye, ${childName}!</div>
+                <div class="bye-sub">Great playing today! 🌟</div>
+            </div>`;
+        document.exitFullscreen?.().catch(() => {});
+        setTimeout(() => location.reload(), 3000);
+    }
+
+    /* ── Paint Mode ── */
+    const PAINT_COLORS = [
+        '#FF3B30','#FF9500','#FFCC02','#34C759',
+        '#5AC8FA','#007AFF','#AF52DE','#FF2D55',
+        '#A2845E','#1C1C1E','#FFFFFF',
+    ];
+
+    let isPainting  = false;
+    let paintColor  = '#FF3B30';
+    let brushSize   = 28;
+    let isEraser    = false;
+    let paintLastX  = 0;
+    let paintLastY  = 0;
+    let activeSwatch = null;
+
+    function enterPaintMode() {
+        const nameVal = document.getElementById('name-input').value.trim();
+        document.getElementById('name-screen').style.display = 'none';
+        const ps = document.getElementById('paint-screen');
+        ps.style.display = 'flex';
+        document.getElementById('paint-title').textContent =
+            nameVal ? `🎨 ${nameVal}'s Paint Time!` : '🎨 Paint Time!';
+        document.documentElement.requestFullscreen?.().catch(() => {});
+        buildColorPalette();
+        initPaintCanvas();
+    }
+
+    function goHomeFromPaint() {
+        document.exitFullscreen?.().catch(() => {});
+        document.getElementById('paint-screen').style.display = 'none';
+        document.getElementById('name-screen').style.display = 'flex';
+    }
+
+    function buildColorPalette() {
+        const palette = document.getElementById('color-palette');
+        if (palette.children.length) return;
+        PAINT_COLORS.forEach((c, i) => {
+            const sw = document.createElement('div');
+            sw.className = 'color-swatch' + (i === 0 ? ' active' : '');
+            sw.style.background = c;
+            if (c === '#FFFFFF') sw.style.boxShadow = 'inset 0 0 0 1.5px rgba(0,0,0,0.15)';
+            sw.onclick = () => selectColor(c, sw);
+            palette.appendChild(sw);
+            if (i === 0) activeSwatch = sw;
+        });
+    }
+
+    function initPaintCanvas() {
+        const canvas = document.getElementById('paint-canvas');
+        requestAnimationFrame(() => {
+            const ctx = canvas.getContext('2d');
+            if (!canvas._initialized) {
+                canvas._initialized = true;
+                canvas.width  = canvas.offsetWidth  || window.innerWidth;
+                canvas.height = canvas.offsetHeight || window.innerHeight - 120;
+                ctx.fillStyle = '#FFFFF8';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            setupPaintEvents(canvas, ctx);
+        });
+    }
+
+    function setupPaintEvents(canvas, ctx) {
+        if (canvas._paintCleanup) canvas._paintCleanup();
+
+        let posReady = false;
+
+        function getPos(e) {
+            const r  = canvas.getBoundingClientRect();
+            const sx = canvas.width  / r.width;
+            const sy = canvas.height / r.height;
+            const src = (e.touches && e.touches.length) ? e.touches[0] : e;
+            return { x: (src.clientX - r.left) * sx, y: (src.clientY - r.top) * sy };
+        }
+
+        function dot(x, y) {
+            ctx.beginPath();
+            ctx.arc(x, y, (isEraser ? brushSize * 1.4 : brushSize) / 2, 0, Math.PI * 2);
+            ctx.fillStyle = isEraser ? '#FFFFF8' : paintColor;
+            ctx.fill();
+        }
+
+        function seg(x1, y1, x2, y2) {
+            ctx.beginPath();
+            ctx.lineJoin    = 'round';
+            ctx.lineCap     = 'round';
+            ctx.lineWidth   = isEraser ? brushSize * 1.4 : brushSize;
+            ctx.strokeStyle = isEraser ? '#FFFFF8' : paintColor;
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+        }
+
+        function onEnter(e) {
+            const { x, y } = getPos(e);
+            paintLastX = x; paintLastY = y;
+            posReady = true;
+        }
+
+        function onMove(e) {
+            e.preventDefault();
+            const { x, y } = getPos(e);
+            if (!posReady) { dot(x, y); posReady = true; }
+            else           { seg(paintLastX, paintLastY, x, y); }
+            paintLastX = x; paintLastY = y;
+        }
+
+        function onLeave() { posReady = false; }
+
+        function onTouchStart(e) {
+            e.preventDefault();
+            const { x, y } = getPos(e);
+            paintLastX = x; paintLastY = y;
+            posReady = true;
+            dot(x, y);
+        }
+
+        function onTouchMove(e) {
+            e.preventDefault();
+            const { x, y } = getPos(e);
+            seg(paintLastX, paintLastY, x, y);
+            paintLastX = x; paintLastY = y;
+        }
+
+        canvas.addEventListener('mouseenter', onEnter);
+        canvas.addEventListener('mousemove',  onMove);
+        canvas.addEventListener('mouseleave', onLeave);
+        canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+        canvas.addEventListener('touchmove',  onTouchMove,  { passive: false });
+
+        canvas._paintCleanup = () => {
+            canvas.removeEventListener('mouseenter', onEnter);
+            canvas.removeEventListener('mousemove',  onMove);
+            canvas.removeEventListener('mouseleave', onLeave);
+            canvas.removeEventListener('touchstart', onTouchStart);
+            canvas.removeEventListener('touchmove',  onTouchMove);
+        };
+    }
+
+    function selectColor(c, el) {
+        isEraser = false;
+        paintColor = c;
+        if (activeSwatch) activeSwatch.classList.remove('active');
+        el.classList.add('active');
+        activeSwatch = el;
+        document.getElementById('eraser-btn').classList.remove('active');
+    }
+
+    function selectBrush(size, btn) {
+        brushSize = size;
+        document.querySelectorAll('.brush-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function toggleEraser(btn) {
+        isEraser = !isEraser;
+        btn.classList.toggle('active', isEraser);
+        if (isEraser) {
+            if (activeSwatch) activeSwatch.classList.remove('active');
+        } else {
+            if (activeSwatch) activeSwatch.classList.add('active');
+        }
+    }
+
+    function clearCanvas() {
+        const canvas = document.getElementById('paint-canvas');
+        if (!canvas._initialized) return;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFF8';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    /* Escape from paint mode */
+    document.addEventListener('keydown', e => {
+        if (document.getElementById('paint-screen').style.display !== 'flex') return;
+        if (e.key === 'Escape') goHomeFromPaint();
+    });
+
+    /* ── Color Mode ── */
+    const COLORS = [
+        { name:'Red',    hex:'#E8272C', emoji:'🍎', hint:'Red like a juicy apple!',       dark:false },
+        { name:'Orange', hex:'#F5820D', emoji:'🍊', hint:'Orange like a sweet fruit!',    dark:false },
+        { name:'Yellow', hex:'#FFC600', emoji:'🌟', hint:'Yellow like the shining sun!',  dark:true  },
+        { name:'Green',  hex:'#2DBB4E', emoji:'🌿', hint:'Green like fresh leaves!',      dark:false },
+        { name:'Blue',   hex:'#1877F2', emoji:'🌊', hint:'Blue like the deep ocean!',     dark:false },
+        { name:'Purple', hex:'#8B5CF6', emoji:'🍇', hint:'Purple like yummy grapes!',     dark:false },
+        { name:'Pink',   hex:'#EC4899', emoji:'🌸', hint:'Pink like a pretty flower!',    dark:false },
+        { name:'Brown',  hex:'#A2500E', emoji:'🐻', hint:'Brown like a cuddly bear!',     dark:false },
+        { name:'Black',  hex:'#1C1C1E', emoji:'🌙', hint:'Black like the night sky!',     dark:false },
+        { name:'White',  hex:'#F0F0F0', emoji:'☁️', hint:'White like fluffy clouds!',     dark:true  },
+    ];
+
+    let colorIndex = 0;
+
+    function enterColorMode() {
+        document.getElementById('name-screen').style.display = 'none';
+        const cs = document.getElementById('color-screen');
+        cs.style.display = 'flex';
+        document.documentElement.requestFullscreen?.().catch(() => {});
+        buildColorDots();
+        showColor(0);
+    }
+
+    function goHomeFromColor() {
+        document.exitFullscreen?.().catch(() => {});
+        document.getElementById('color-screen').style.display = 'none';
+        document.getElementById('name-screen').style.display = 'flex';
+    }
+
+    function buildColorDots() {
+        const row = document.getElementById('color-dots-row');
+        row.innerHTML = '';
+        COLORS.forEach(() => {
+            const dot = document.createElement('div');
+            dot.className = 'color-dot';
+            row.appendChild(dot);
+        });
+    }
+
+    function showColor(idx) {
+        colorIndex = ((idx % COLORS.length) + COLORS.length) % COLORS.length;
+        const c  = COLORS[colorIndex];
+        const cs = document.getElementById('color-screen');
+        const fg = c.dark ? 'rgba(0,0,0,0.82)' : 'white';
+        const sh = c.dark ? 'rgba(0,0,0,0.1)'  : 'rgba(0,0,0,0.22)';
+
+        cs.style.backgroundColor = c.hex;
+        document.getElementById('color-display-inner').innerHTML = `
+            <div class="color-name-el" style="color:${fg};text-shadow:0 4px 20px ${sh}">${c.name}</div>
+        `;
+
+        const hb = document.getElementById('color-home-btn');
+        hb.style.color       = fg;
+        hb.style.borderColor = c.dark ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.4)';
+        hb.style.background  = c.dark ? 'rgba(0,0,0,0.1)' : 'rgba(0,0,0,0.2)';
+
+        document.getElementById('color-tap-hint').style.color =
+            c.dark ? 'rgba(0,0,0,0.38)' : 'rgba(255,255,255,0.55)';
+
+        document.querySelectorAll('.color-dot').forEach((dot, i) => {
+            dot.classList.toggle('active', i === colorIndex);
+            dot.style.background = i === colorIndex
+                ? (c.dark ? 'rgba(0,0,0,0.65)' : 'white')
+                : (c.dark ? 'rgba(0,0,0,0.2)'  : 'rgba(255,255,255,0.35)');
+        });
+    }
+
+    document.getElementById('color-screen').addEventListener('click', e => {
+        if (e.target.closest('#color-home-btn')) return;
+        showColor(colorIndex + 1);
+    });
+
+    document.addEventListener('keydown', e => {
+        if (document.getElementById('color-screen').style.display !== 'flex') return;
+        if (e.key === 'Escape') { goHomeFromColor(); return; }
+        e.preventDefault();
+        if (e.key === 'ArrowLeft') showColor(colorIndex - 1);
+        else showColor(colorIndex + 1);
+    });
+</script>
+</body>
+</html>

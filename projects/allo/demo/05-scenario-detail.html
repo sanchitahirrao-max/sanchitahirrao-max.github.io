@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Allo — French Daycare Pickup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:          #F5F5F7;
+      --surface:     #FFFFFF;
+      --surface-alt: #F0F0F3;
+      --ink:         #0A0A0A;
+      --ink-2:       #6B6B6B;
+      --ink-3:       #ABABAB;
+      --ink-inv:     #FFFFFF;
+      --black:       #141414;
+      --divider:     #EBEBEB;
+
+      --tile-blue:        #DCEEFB;
+      --tile-blue-ink:    #1A5FA8;
+      --tile-green:       #D8F5E8;
+      --tile-green-ink:   #1A6B45;
+      --tile-yellow:      #FEF7D0;
+      --tile-yellow-ink:  #A07A10;
+      --tile-purple:      #EDE8FB;
+      --tile-purple-ink:  #5B3DAA;
+      --tile-pink:        #FDE8EF;
+      --tile-pink-ink:    #B03060;
+      --tile-orange:      #FEEBD0;
+      --tile-orange-ink:  #B05A10;
+      --tile-teal:        #D0F4F4;
+      --tile-teal-ink:    #1A7A7A;
+
+      --maple:   #F59E0B;
+      --coral:   #F43F5E;
+      --success: #10B981;
+
+      --r-sm:   10px;
+      --r-md:   16px;
+      --r-lg:   20px;
+      --r-xl:   24px;
+      --r-full: 9999px;
+
+      --sh-card:  0 1px 3px rgba(0,0,0,0.06);
+      --sh-float: 0 4px 16px rgba(0,0,0,0.09);
+      --sh-fab:   0 4px 20px rgba(20,20,20,0.28);
+
+      --spring:   cubic-bezier(0.34,1.56,0.64,1);
+      --ease-out: cubic-bezier(0.16,1,0.30,1);
+      --font: 'Roboto', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      font-family: var(--font);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+
+    /* ── Shell ────────────────────────────────────────────────────── */
+    .shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ── Status bar ───────────────────────────────────────────────── */
+    .status-bar {
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .status-icons {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .status-icons svg { width: 16px; height: 16px; }
+
+    /* ── Back / nav row ───────────────────────────────────────────── */
+    .nav-row {
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px 12px;
+      position: sticky;
+      top: 44px;
+      z-index: 30;
+      gap: 12px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--r-sm);
+      background: var(--surface-alt);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 150ms var(--spring), background 150ms ease;
+    }
+    .icon-btn:active { transform: scale(0.90); }
+    .icon-btn:hover { background: var(--divider); }
+    .icon-btn svg { width: 20px; height: 20px; color: var(--ink); }
+    .nav-title {
+      flex: 1;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .bookmark-btn.saved svg { color: var(--tile-blue-ink); fill: var(--tile-blue-ink); }
+
+    /* ── Hero section ─────────────────────────────────────────────── */
+    .hero {
+      background: var(--tile-blue);
+      padding: 24px;
+      flex-shrink: 0;
+    }
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(26,95,168,0.15);
+      color: var(--tile-blue-ink);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--r-full);
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .hero-subtitle {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink-2);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--divider);
+      border-radius: var(--r-full);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--tile-blue-ink);
+      border-radius: var(--r-full);
+      transition: width 600ms var(--ease-out);
+    }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      margin-bottom: 18px;
+    }
+    .progress-labels span:last-child { color: var(--tile-blue-ink); font-weight: 700; }
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-start {
+      flex: 1;
+      height: 44px;
+      background: var(--black);
+      color: var(--ink-inv);
+      border: none;
+      border-radius: var(--r-full);
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms var(--spring), opacity 150ms ease;
+      letter-spacing: -0.01em;
+    }
+    .btn-start:active { transform: scale(0.96); opacity: 0.9; }
+    .btn-speaker {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--r-full);
+      background: var(--surface);
+      border: 1.5px solid var(--divider);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 150ms var(--spring);
+      box-shadow: var(--sh-card);
+    }
+    .btn-speaker:active { transform: scale(0.90); }
+    .btn-speaker svg { width: 20px; height: 20px; color: var(--tile-blue-ink); }
+
+    /* ── Tab bar ──────────────────────────────────────────────────── */
+    .tab-bar {
+      background: var(--surface);
+      display: flex;
+      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: 102px;
+      z-index: 20;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab-item {
+      flex: 1;
+      min-width: 80px;
+      padding: 12px 8px 11px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-3);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 200ms ease, border-color 200ms ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .tab-item.active {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom-color: var(--black);
+    }
+    .tab-item:hover:not(.active) { color: var(--ink-2); }
+
+    /* ── Scrollable content ───────────────────────────────────────── */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 16px 140px;
+    }
+
+    /* ── Tab panels ───────────────────────────────────────────────── */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 200ms ease;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Section intro label ──────────────────────────────────────── */
+    .panel-intro {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 12px;
+      padding-top: 4px;
+    }
+
+    /* ── Vocabulary cards ─────────────────────────────────────────── */
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vocab-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--sh-card);
+      padding: 16px;
+      border-left: 4px solid transparent;
+      transition: border-color 300ms ease, box-shadow 200ms ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .vocab-card.learned {
+      border-left-color: var(--success);
+    }
+    .learned-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 22px;
+      height: 22px;
+      background: var(--success);
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .vocab-card.learned .learned-badge { display: flex; }
+    .learned-badge svg { width: 12px; height: 12px; color: white; }
+
+    .vocab-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      padding-right: 28px;
+    }
+    .vocab-word {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .difficulty-pill {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--r-full);
+      flex-shrink: 0;
+    }
+    .difficulty-pill.basic {
+      background: var(--tile-green);
+      color: var(--tile-green-ink);
+    }
+    .difficulty-pill.intermediate {
+      background: var(--tile-yellow);
+      color: var(--tile-yellow-ink);
+    }
+    .vocab-meaning {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink-2);
+      margin-bottom: 12px;
+    }
+    .vocab-divider {
+      height: 1px;
+      background: var(--divider);
+      margin-bottom: 12px;
+    }
+    .vocab-pronunciation {
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: var(--tile-blue-ink);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .vocab-pronunciation .label {
+      font-style: normal;
+      margin-right: 4px;
+    }
+    .vocab-example-fr {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--ink-2);
+      margin-bottom: 3px;
+      line-height: 1.5;
+    }
+    .vocab-example-en {
+      font-size: 13px;
+      color: var(--ink-3);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .vocab-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-play {
+      height: 30px;
+      padding: 0 14px;
+      background: var(--coral);
+      color: white;
+      border: none;
+      border-radius: var(--r-full);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 150ms var(--spring), opacity 150ms ease;
+      flex-shrink: 0;
+    }
+    .btn-play:active { transform: scale(0.93); }
+    .btn-play.playing {
+      background: var(--ink-3);
+    }
+    .btn-play svg { width: 13px; height: 13px; }
+
+    .btn-heart {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: transform 150ms var(--spring), background 150ms ease;
+    }
+    .btn-heart:hover { background: var(--surface-alt); }
+    .btn-heart:active { transform: scale(0.85); }
+    .btn-heart svg { width: 20px; height: 20px; color: var(--ink-3); transition: color 200ms ease; }
+    .btn-heart.favorited svg { color: var(--coral); fill: var(--coral); }
+
+    .btn-check {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid var(--divider);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin-left: auto;
+      transition: transform 150ms var(--spring), background 200ms ease, border-color 200ms ease;
+    }
+    .btn-check:hover { background: var(--surface-alt); }
+    .btn-check:active { transform: scale(0.85); }
+    .btn-check svg { width: 16px; height: 16px; color: var(--ink-3); transition: color 200ms ease; }
+    .btn-check.learned-btn {
+      background: var(--success);
+      border-color: var(--success);
+    }
+    .btn-check.learned-btn svg { color: white; }
+
+    /* ── Phrases panel ────────────────────────────────────────────── */
+    .phrases-section { margin-bottom: 24px; }
+    .phrases-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 10px;
+      padding-top: 4px;
+    }
+    .phrase-card {
+      background: var(--surface);
+      border-radius: var(--r-md);
+      box-shadow: var(--sh-card);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .phrase-text-block { flex: 1; min-width: 0; }
+    .phrase-fr {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+      line-height: 1.4;
+    }
+    .phrase-en {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink-2);
+      line-height: 1.4;
+    }
+    .btn-play-sm {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 150ms var(--spring), background 150ms ease;
+    }
+    .btn-play-sm:active { transform: scale(0.88); }
+    .btn-play-sm:hover { background: var(--divider); }
+    .btn-play-sm svg { width: 16px; height: 16px; color: var(--ink-2); }
+    .btn-play-sm.playing { background: var(--coral); }
+    .btn-play-sm.playing svg { color: white; }
+
+    /* ── Emergency panel ──────────────────────────────────────────── */
+    .emergency-banner {
+      background: var(--tile-yellow);
+      border-radius: var(--r-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .emergency-banner-icon { font-size: 18px; flex-shrink: 0; line-height: 1.4; }
+    .emergency-banner-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--tile-yellow-ink);
+      line-height: 1.5;
+    }
+    .emergency-card {
+      background: var(--surface);
+      border-radius: var(--r-md);
+      box-shadow: var(--sh-card);
+      padding: 16px;
+      border-left: 4px solid var(--coral);
+      margin-bottom: 10px;
+    }
+    .emergency-fr {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+    .emergency-en {
+      font-size: 14px;
+      color: var(--ink-2);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .emergency-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-save-em {
+      height: 32px;
+      padding: 0 16px;
+      background: var(--tile-blue);
+      color: var(--tile-blue-ink);
+      border: none;
+      border-radius: var(--r-full);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms var(--spring), opacity 150ms ease;
+    }
+    .btn-save-em:active { transform: scale(0.93); }
+    .btn-save-em.saved-em {
+      background: var(--tile-green);
+      color: var(--tile-green-ink);
+    }
+    .btn-call-em {
+      height: 32px;
+      padding: 0 16px;
+      background: var(--coral);
+      color: white;
+      border: none;
+      border-radius: var(--r-full);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 150ms var(--spring), opacity 150ms ease;
+    }
+    .btn-call-em:active { transform: scale(0.93); }
+    .btn-call-em svg { width: 13px; height: 13px; }
+
+    /* ── Tips panel ───────────────────────────────────────────────── */
+    .tips-list { display: flex; flex-direction: column; gap: 12px; }
+    .tip-card {
+      background: var(--tile-yellow);
+      border-radius: var(--r-lg);
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .tip-icon { font-size: 22px; flex-shrink: 0; line-height: 1; }
+    .tip-text {
+      font-size: 14px;
+      color: var(--tile-yellow-ink);
+      font-weight: 500;
+      line-height: 1.55;
+    }
+
+    /* ── Sticky CTA ───────────────────────────────────────────────── */
+    .sticky-cta {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+      padding: 16px 16px max(36px, env(safe-area-inset-bottom, 16px));
+      z-index: 20;
+    }
+    .btn-cta {
+      width: 100%;
+      height: 56px;
+      background: var(--black);
+      color: var(--ink-inv);
+      border: none;
+      border-radius: var(--r-full);
+      font-family: var(--font);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: -0.01em;
+      transition: transform 150ms var(--spring), opacity 150ms ease;
+      box-shadow: var(--sh-fab);
+    }
+    .btn-cta:active { transform: scale(0.97); opacity: 0.9; }
+    .cta-meta {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    /* ── Toast ────────────────────────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 140px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--black);
+      color: var(--ink-inv);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: var(--r-full);
+      box-shadow: var(--sh-fab);
+      opacity: 0;
+      transform: translateY(10px) scale(0.9);
+      transition: opacity 200ms ease, transform 300ms var(--spring);
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── Status bar ───────────────────────────────────────────────── -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <!-- Signal -->
+      <svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="10" width="2.5" height="5" rx="0.5"/>
+        <rect x="5" y="7" width="2.5" height="8" rx="0.5"/>
+        <rect x="9" y="4" width="2.5" height="11" rx="0.5"/>
+        <rect x="13" y="1" width="2.5" height="14" rx="0.5"/>
+      </svg>
+      <!-- WiFi -->
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 12.5a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5z" fill="currentColor" stroke="none"/>
+        <path d="M4.5 9.5A5 5 0 0 1 8 8a5 5 0 0 1 3.5 1.5" stroke-linecap="round"/>
+        <path d="M2 6.5A8 8 0 0 1 8 4.5a8 8 0 0 1 6 2" stroke-linecap="round"/>
+      </svg>
+      <!-- Battery -->
+      <svg viewBox="0 0 22 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0.75" y="0.75" width="18.5" height="10.5" rx="2.25" stroke="currentColor" stroke-width="1.2"/>
+        <rect x="20" y="3.5" width="1.5" height="5" rx="0.75" fill="currentColor" opacity="0.4"/>
+        <rect x="2.5" y="2.5" width="13" height="7" rx="1.25" fill="currentColor"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ── Back / nav row ─────────────────────────────────────────── -->
+  <div class="nav-row">
+    <button class="icon-btn" id="back-btn" aria-label="Go back" onclick="window.location.href = '04-dashboard-home.html'">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 15l-5-5 5-5"/>
+      </svg>
+    </button>
+    <span class="nav-title">French Daycare Pickup</span>
+    <button class="icon-btn bookmark-btn" id="bookmark-btn" aria-label="Save scenario" onclick="toggleBookmark(this)">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 3h10a1 1 0 0 1 1 1v13l-6-3.5L4 17V4a1 1 0 0 1 1-1z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ── Hero section ─────────────────────────────────────────────── -->
+  <div class="hero">
+    <div class="category-pill">👶 Family</div>
+    <h1 class="hero-title">French Daycare Pickup</h1>
+    <p class="hero-subtitle">28 words &amp; phrases to help you talk to daycare staff</p>
+    <div class="progress-track">
+      <div class="progress-fill" id="hero-progress" style="width: 43%"></div>
+    </div>
+    <div class="progress-labels">
+      <span>12 of 28 learned</span>
+      <span>43%</span>
+    </div>
+    <div class="hero-actions">
+      <button class="btn-start" onclick="window.location.href = '06-flashcards.html'">Start Flashcards</button>
+      <button class="btn-speaker" aria-label="Listen to scenario overview" onclick="playScenarioAudio(this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Tab bar ────────────────────────────────────────────────── -->
+  <div class="tab-bar" id="tab-bar">
+    <div class="tab-item active" data-tab="vocab" onclick="switchTab('vocab')">Vocabulary</div>
+    <div class="tab-item" data-tab="phrases" onclick="switchTab('phrases')">Phrases</div>
+    <div class="tab-item" data-tab="emergency" onclick="switchTab('emergency')">Emergency</div>
+    <div class="tab-item" data-tab="tips" onclick="switchTab('tips')">Tips</div>
+  </div>
+
+  <!-- ── Content area ────────────────────────────────────────────── -->
+  <div class="content-area" id="content-area">
+
+    <!-- ── VOCABULARY PANEL ─────────────────────────────────────── -->
+    <div class="tab-panel active" id="panel-vocab">
+      <p class="panel-intro">8 essential words</p>
+      <div class="vocab-list">
+
+        <!-- Card 1 -->
+        <div class="vocab-card learned" id="vc-1">
+          <div class="learned-badge">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6l3 3 5-5"/>
+            </svg>
+          </div>
+          <div class="vocab-top-row">
+            <span class="vocab-word">Bonjour</span>
+            <span class="difficulty-pill basic">Basic</span>
+          </div>
+          <p class="vocab-meaning">Hello</p>
+          <div class="vocab-divider"></div>
+          <p class="vocab-pronunciation"><span class="label">🗣</span><span style="font-family: 'Courier New', monospace;">bon-zhoor</span></p>
+          <p class="vocab-example-fr">"Bonjour, comment s'est passé sa journée?"</p>
+          <p class="vocab-example-en">"Hello, how was his/her day?"</p>
+          <div class="vocab-actions">
+            <button class="btn-play" onclick="playAudio(this, 'Bonjour')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+              Play
+            </button>
+            <button class="btn-heart favorited" aria-label="Favorite" onclick="toggleHeart(this)">
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="btn-check learned-btn" aria-label="Mark as learned" onclick="toggleLearned(this, 'vc-1')">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3.5 3.5 6.5-6.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="vocab-card" id="vc-2">
+          <div class="learned-badge">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6l3 3 5-5"/>
+            </svg>
+          </div>
+          <div class="vocab-top-row">
+            <span class="vocab-word">La garderie</span>
+            <span class="difficulty-pill basic">Basic</span>
+          </div>
+          <p class="vocab-meaning">The daycare</p>
+          <div class="vocab-divider"></div>
+          <p class="vocab-pronunciation"><span class="label">🗣</span><span style="font-family: 'Courier New', monospace;">la gar-duh-ree</span></p>
+          <p class="vocab-example-fr">"Ma fille adore sa garderie."</p>
+          <p class="vocab-example-en">"My daughter loves her daycare."</p>
+          <div class="vocab-actions">
+            <button class="btn-play" onclick="playAudio(this, 'La garderie')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+              Play
+            </button>
+            <button class="btn-heart" aria-label="Favorite" onclick="toggleHeart(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="btn-check" aria-label="Mark as learned" onclick="toggleLearned(this, 'vc-2')">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3.5 3.5 6.5-6.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="vocab-card" id="vc-3">
+          <div class="learned-badge">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6l3 3 5-5"/>
+            </svg>
+          </div>
+          <div class="vocab-top-row">
+            <span class="vocab-word">Le/La gardien(ne)</span>
+            <span class="difficulty-pill basic">Basic</span>
+          </div>
+          <p class="vocab-meaning">The daycare worker</p>
+          <div class="vocab-divider"></div>
+          <p class="vocab-pronunciation"><span class="label">🗣</span><span style="font-family: 'Courier New', monospace;">luh gar-dyeh(n)</span></p>
+          <p class="vocab-example-fr">"La gardienne est très gentille."</p>
+          <p class="vocab-example-en">"The daycare worker is very kind."</p>
+          <div class="vocab-actions">
+            <button class="btn-play" onclick="playAudio(this, 'La gardienne')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+              Play
+            </button>
+            <button class="btn-heart" aria-label="Favorite" onclick="toggleHeart(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="btn-check" aria-label="Mark as learned" onclick="toggleLearned(this, 'vc-3')">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3.5 3.5 6.5-6.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="vocab-card" id="vc-4">
+          <div class="learned-badge">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6l3 3 5-5"/>
+            </svg>
+          </div>
+          <div class="vocab-top-row">
+            <span class="vocab-word">Manger</span>
+            <span class="difficulty-pill basic">Basic</span>
+          </div>
+          <p class="vocab-meaning">To eat</p>
+          <div class="vocab-divider"></div>
+          <p class="vocab-pronunciation"><span class="label">🗣</span><span style="font-family: 'Courier New', monospace;">mahn-zhay</span></p>
+          <p class="vocab-example-fr">"Est-ce qu'il a bien mangé aujourd'hui?"</p>
+          <p class="vocab-example-en">"Did he eat well today?"</p>
+          <div class="vocab-actions">
+            <button class="btn-play" onclick="playAudio(this, 'Manger')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+              Play
+            </button>
+            <button class="btn-heart" aria-label="Favorite" onclick="toggleHeart(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="btn-check" aria-label="Mark as learned" onclick="toggleLearned(this, 'vc-4')">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3.5 3.5 6.5-6.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="vocab-card" id="vc-5">
+          <div class="learned-badge">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6l3 3 5-5"/>
+            </svg>
+          </div>
+          <div class="vocab-top-row">
+            <span class="vocab-word">La sieste</span>
+            <span class="difficulty-pill basic">Basic</span>
+          </div>
+          <p class="vocab-meaning">The nap</p>
+          <div class="vocab-divider"></div>
+          <p class="vocab-pronunciation"><span class="label">🗣</span><span style="font-family: 'Courier New', monospace;">la syest</span></p>
+          <p class="vocab-example-fr">"A-t-elle fait sa sieste cet après-midi?"</p>
+          <p class="vocab-example-en">"Did she have her nap this afternoon?"</p>
+          <div class="vocab-actions">
+            <button class="btn-play" onclick="playAudio(this, 'La sieste')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+              Play
+            </button>
+            <button class="btn-heart" aria-label="Favorite" onclick="toggleHeart(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="btn-check" aria-label="Mark as learned" onclick="toggleLearned(this, 'vc-5')">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3.5 3.5 6.5-6.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="vocab-card" id="vc-6">
+          <div class="learned-badge">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6l3 3 5-5"/>
+            </svg>
+          </div>
+          <div class="vocab-top-row">
+            <span class="vocab-word">Le comportement</span>
+            <span class="difficulty-pill intermediate">Intermediate</span>
+          </div>
+          <p class="vocab-meaning">Behaviour</p>
+          <div class="vocab-divider"></div>
+          <p class="vocab-pronunciation"><span class="label">🗣</span><span style="font-family: 'Courier New', monospace;">luh kohm-por-tuh-mahn</span></p>
+          <p class="vocab-example-fr">"Son comportement était très bien aujourd'hui."</p>
+          <p class="vocab-example-en">"His behaviour was very good today."</p>
+          <div class="vocab-actions">
+            <button class="btn-play" onclick="playAudio(this, 'Le comportement')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+              Play
+            </button>
+            <button class="btn-heart" aria-label="Favorite" onclick="toggleHeart(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="btn-check" aria-label="Mark as learned" onclick="toggleLearned(this, 'vc-6')">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3.5 3.5 6.5-6.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 7 -->
+        <div class="vocab-card" id="vc-7">
+          <div class="learned-badge">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6l3 3 5-5"/>
+            </svg>
+          </div>
+          <div class="vocab-top-row">
+            <span class="vocab-word">Les allergies</span>
+            <span class="difficulty-pill intermediate">Intermediate</span>
+          </div>
+          <p class="vocab-meaning">Allergies</p>
+          <div class="vocab-divider"></div>
+          <p class="vocab-pronunciation"><span class="label">🗣</span><span style="font-family: 'Courier New', monospace;">lay-zal-air-zhee</span></p>
+          <p class="vocab-example-fr">"Mon enfant a des allergies alimentaires."</p>
+          <p class="vocab-example-en">"My child has food allergies."</p>
+          <div class="vocab-actions">
+            <button class="btn-play" onclick="playAudio(this, 'Les allergies')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+              Play
+            </button>
+            <button class="btn-heart" aria-label="Favorite" onclick="toggleHeart(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="btn-check" aria-label="Mark as learned" onclick="toggleLearned(this, 'vc-7')">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3.5 3.5 6.5-6.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 8 -->
+        <div class="vocab-card" id="vc-8">
+          <div class="learned-badge">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6l3 3 5-5"/>
+            </svg>
+          </div>
+          <div class="vocab-top-row">
+            <span class="vocab-word">La fièvre</span>
+            <span class="difficulty-pill intermediate">Intermediate</span>
+          </div>
+          <p class="vocab-meaning">Fever</p>
+          <div class="vocab-divider"></div>
+          <p class="vocab-pronunciation"><span class="label">🗣</span><span style="font-family: 'Courier New', monospace;">la fyev-ruh</span></p>
+          <p class="vocab-example-fr">"Elle avait de la fièvre ce matin."</p>
+          <p class="vocab-example-en">"She had a fever this morning."</p>
+          <div class="vocab-actions">
+            <button class="btn-play" onclick="playAudio(this, 'La fièvre')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+              Play
+            </button>
+            <button class="btn-heart" aria-label="Favorite" onclick="toggleHeart(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="btn-check" aria-label="Mark as learned" onclick="toggleLearned(this, 'vc-8')">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3.5 3.5 6.5-6.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /vocab-list -->
+    </div><!-- /panel-vocab -->
+
+    <!-- ── PHRASES PANEL ──────────────────────────────────────────── -->
+    <div class="tab-panel" id="panel-phrases">
+
+      <!-- Essential Phrases -->
+      <div class="phrases-section">
+        <p class="phrases-section-title">Essential Phrases</p>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">Bonjour, je viens chercher mon enfant.</p>
+            <p class="phrase-en">Hello, I'm here to pick up my child.</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">Comment s'est passée sa journée aujourd'hui?</p>
+            <p class="phrase-en">How was his/her day today?</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">A-t-il/elle bien dormi?</p>
+            <p class="phrase-en">Did he/she sleep well?</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">Qu'est-ce qu'il/elle a mangé?</p>
+            <p class="phrase-en">What did he/she eat?</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">À quelle heure dois-je le/la déposer demain?</p>
+            <p class="phrase-en">What time should I drop him/her off tomorrow?</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Questions to Ask -->
+      <div class="phrases-section">
+        <p class="phrases-section-title">Questions to Ask</p>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">Est-ce qu'il/elle a joué avec d'autres enfants?</p>
+            <p class="phrase-en">Did he/she play with other children?</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">A-t-il/elle eu de la difficulté aujourd'hui?</p>
+            <p class="phrase-en">Did he/she have any difficulty today?</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">Est-ce qu'il/elle a fait sa sieste?</p>
+            <p class="phrase-en">Did he/she have a nap?</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">Y a-t-il quelque chose d'important à savoir?</p>
+            <p class="phrase-en">Is there anything important I should know?</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">Qu'est-ce qu'on fait demain à la garderie?</p>
+            <p class="phrase-en">What are you doing at daycare tomorrow?</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responses -->
+      <div class="phrases-section">
+        <p class="phrases-section-title">Responses</p>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">Merci beaucoup pour votre aide.</p>
+            <p class="phrase-en">Thank you very much for your help.</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">D'accord, je comprends.</p>
+            <p class="phrase-en">Okay, I understand.</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">Je vais en parler avec lui/elle ce soir.</p>
+            <p class="phrase-en">I'll talk to him/her about it tonight.</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="phrase-card">
+          <div class="phrase-text-block">
+            <p class="phrase-fr">À demain! Bonne soirée!</p>
+            <p class="phrase-en">See you tomorrow! Have a good evening!</p>
+          </div>
+          <button class="btn-play-sm" aria-label="Play phrase" onclick="playAudioSm(this)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /panel-phrases -->
+
+    <!-- ── EMERGENCY PANEL ────────────────────────────────────────── -->
+    <div class="tab-panel" id="panel-emergency">
+
+      <div class="emergency-banner">
+        <span class="emergency-banner-icon">⚠️</span>
+        <p class="emergency-banner-text">These phrases are for urgent situations. Save them before you need them.</p>
+      </div>
+
+      <div class="emergency-card">
+        <p class="emergency-fr">Mon enfant a des allergies aux arachides. C'est grave.</p>
+        <p class="emergency-en">My child has a peanut allergy. It's serious.</p>
+        <div class="emergency-actions">
+          <button class="btn-save-em" onclick="saveEmergency(this)">Save</button>
+          <button class="btn-call-em" onclick="showToast('Calling daycare...')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 7.29 7.29l1.06-1.06a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call
+          </button>
+        </div>
+      </div>
+
+      <div class="emergency-card">
+        <p class="emergency-fr">Appelez-moi immédiatement s'il y a un problème.</p>
+        <p class="emergency-en">Call me immediately if there is a problem.</p>
+        <div class="emergency-actions">
+          <button class="btn-save-em" onclick="saveEmergency(this)">Save</button>
+          <button class="btn-call-em" onclick="showToast('Calling daycare...')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 7.29 7.29l1.06-1.06a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call
+          </button>
+        </div>
+      </div>
+
+      <div class="emergency-card">
+        <p class="emergency-fr">Mon enfant ne se sent pas bien — il/elle a de la fièvre.</p>
+        <p class="emergency-en">My child is not feeling well — he/she has a fever.</p>
+        <div class="emergency-actions">
+          <button class="btn-save-em" onclick="saveEmergency(this)">Save</button>
+          <button class="btn-call-em" onclick="showToast('Calling daycare...')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 7.29 7.29l1.06-1.06a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call
+          </button>
+        </div>
+      </div>
+
+      <div class="emergency-card">
+        <p class="emergency-fr">Mon enfant a été blessé(e). Appelez le 911.</p>
+        <p class="emergency-en">My child has been injured. Call 911.</p>
+        <div class="emergency-actions">
+          <button class="btn-save-em" onclick="saveEmergency(this)">Save</button>
+          <button class="btn-call-em" onclick="showToast('Calling daycare...')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 7.29 7.29l1.06-1.06a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call
+          </button>
+        </div>
+      </div>
+
+      <div class="emergency-card">
+        <p class="emergency-fr">Il/Elle a besoin de son médicament maintenant.</p>
+        <p class="emergency-en">He/She needs his/her medication now.</p>
+        <div class="emergency-actions">
+          <button class="btn-save-em" onclick="saveEmergency(this)">Save</button>
+          <button class="btn-call-em" onclick="showToast('Calling daycare...')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 7.29 7.29l1.06-1.06a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /panel-emergency -->
+
+    <!-- ── TIPS PANEL ──────────────────────────────────────────────── -->
+    <div class="tab-panel" id="panel-tips">
+      <p class="panel-intro">Cultural context</p>
+      <div class="tips-list">
+
+        <div class="tip-card">
+          <span class="tip-icon">💬</span>
+          <p class="tip-text">In Quebec, daycares are called 'garderies' or 'CPE' (Centre de la petite enfance). Staff will almost always use 'tu' with parents — this is warm and normal, not disrespectful.</p>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">🍁</span>
+          <p class="tip-text">The Quebec phrase 'Bonjour-hi!' is a common bilingual greeting. Don't be surprised if staff greet you this way — it's inclusive and welcoming.</p>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">📋</span>
+          <p class="tip-text">Quebec CPEs use a communication book ('le cahier de communication') for daily updates. Ask: 'Est-ce qu'il y a des notes dans le cahier?' (Are there notes in the communication book?)</p>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">⏰</span>
+          <p class="tip-text">Drop-off is 'le dépôt' and pickup is 'la récupération'. Standard CPE hours in Quebec are 7am–6pm. Saying 'Je serai en retard' (I'll be late) is important to call ahead.</p>
+        </div>
+
+      </div>
+    </div><!-- /panel-tips -->
+
+  </div><!-- /content-area -->
+
+  <!-- ── Sticky CTA ──────────────────────────────────────────────── -->
+  <div class="sticky-cta">
+    <button class="btn-cta" onclick="window.location.href = '06-flashcards.html'">Start Flashcards →</button>
+    <p class="cta-meta">28 cards · ~15 min · Québécois French</p>
+  </div>
+
+</div><!-- /shell -->
+
+<!-- ── Toast container ──────────────────────────────────────────── -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  /* ── Tab switching ────────────────────────────────────────────── */
+  function switchTab(name) {
+    // Deactivate all tabs
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+    // Activate selected
+    const tabEl = document.querySelector(`.tab-item[data-tab="${name}"]`);
+    const panelEl = document.getElementById(`panel-${name}`);
+    if (tabEl) tabEl.classList.add('active');
+    if (panelEl) {
+      panelEl.classList.add('active');
+      // Scroll content area to top
+      document.getElementById('content-area').scrollTop = 0;
+    }
+  }
+
+  /* ── Bookmark toggle ──────────────────────────────────────────── */
+  function toggleBookmark(btn) {
+    const saved = btn.classList.toggle('saved');
+    const svg = btn.querySelector('svg');
+    if (saved) {
+      svg.setAttribute('fill', 'currentColor');
+      showToast('Scenario saved to library');
+    } else {
+      svg.setAttribute('fill', 'none');
+      showToast('Removed from library');
+    }
+  }
+
+  /* ── Heart toggle ─────────────────────────────────────────────── */
+  function toggleHeart(btn) {
+    const fav = btn.classList.toggle('favorited');
+    const svg = btn.querySelector('svg');
+    if (fav) {
+      svg.setAttribute('fill', 'currentColor');
+      svg.setAttribute('stroke', 'currentColor');
+      showToast('Added to favorites ♥');
+    } else {
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+    }
+  }
+
+  /* ── Learned toggle ───────────────────────────────────────────── */
+  let learnedCount = 12; // start with 1 already learned (card 1)
+  function toggleLearned(btn, cardId) {
+    const card = document.getElementById(cardId);
+    const isNowLearned = btn.classList.toggle('learned-btn');
+    card.classList.toggle('learned', isNowLearned);
+
+    if (isNowLearned) {
+      learnedCount = Math.min(learnedCount + 1, 28);
+      showToast('Marked as learned ✓');
+    } else {
+      learnedCount = Math.max(learnedCount - 1, 0);
+    }
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const pct = Math.round((learnedCount / 28) * 100);
+    document.getElementById('hero-progress').style.width = pct + '%';
+    document.querySelectorAll('.progress-labels span').forEach((s, i) => {
+      if (i === 0) s.textContent = learnedCount + ' of 28 learned';
+      if (i === 1) s.textContent = pct + '%';
+    });
+  }
+
+  /* ── Play audio (vocab) ───────────────────────────────────────── */
+  function playAudio(btn, word) {
+    if (btn.classList.contains('playing')) return;
+    const origHTML = btn.innerHTML;
+    btn.classList.add('playing');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg> Playing...';
+
+    // Attempt TTS if available
+    if (window.speechSynthesis) {
+      const utt = new SpeechSynthesisUtterance(word);
+      utt.lang = 'fr-CA';
+      utt.rate = 0.85;
+      window.speechSynthesis.speak(utt);
+    }
+
+    setTimeout(() => {
+      btn.classList.remove('playing');
+      btn.innerHTML = origHTML;
+    }, 1800);
+  }
+
+  /* ── Play audio (small) ───────────────────────────────────────── */
+  function playAudioSm(btn) {
+    if (btn.classList.contains('playing')) return;
+    const origHTML = btn.innerHTML;
+    btn.classList.add('playing');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1" fill="white" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="white" stroke="none"/></svg>';
+
+    // Get nearest French phrase text
+    const card = btn.closest('.phrase-card');
+    const frText = card ? card.querySelector('.phrase-fr')?.textContent : '';
+    if (window.speechSynthesis && frText) {
+      const utt = new SpeechSynthesisUtterance(frText);
+      utt.lang = 'fr-CA';
+      utt.rate = 0.85;
+      window.speechSynthesis.speak(utt);
+    }
+
+    setTimeout(() => {
+      btn.classList.remove('playing');
+      btn.innerHTML = origHTML;
+    }, 2000);
+  }
+
+  /* ── Scenario audio overview ──────────────────────────────────── */
+  function playScenarioAudio(btn) {
+    if (btn.dataset.playing) return;
+    btn.dataset.playing = '1';
+    btn.style.background = 'rgba(26,95,168,0.15)';
+    showToast('Playing scenario overview...');
+    setTimeout(() => {
+      delete btn.dataset.playing;
+      btn.style.background = '';
+    }, 2500);
+  }
+
+  /* ── Save emergency phrase ────────────────────────────────────── */
+  function saveEmergency(btn) {
+    const saved = btn.classList.toggle('saved-em');
+    btn.textContent = saved ? 'Saved ✓' : 'Save';
+    if (saved) showToast('Emergency phrase saved');
+  }
+
+  /* ── Toast system ─────────────────────────────────────────────── */
+  let toastTimer = null;
+  function showToast(msg) {
+    const container = document.getElementById('toast-container');
+    // Remove existing toasts
+    container.innerHTML = '';
+
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = msg;
+    container.appendChild(toast);
+
+    // Trigger show after paint
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        toast.classList.add('show');
+      });
+    });
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 300);
+    }, 2400);
+  }
+
+  /* ── Animate progress bar on load ────────────────────────────── */
+  window.addEventListener('load', () => {
+    const fill = document.getElementById('hero-progress');
+    fill.style.width = '0%';
+    setTimeout(() => { fill.style.width = '43%'; }, 200);
+  });
+</script>
+</body>
+</html>

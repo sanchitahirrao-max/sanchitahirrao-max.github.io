@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Allo — Buddy Mode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:          #F5F5F7;
+      --surface:     #FFFFFF;
+      --surface-alt: #F0F0F3;
+      --ink:         #0A0A0A;
+      --ink-2:       #6B6B6B;
+      --ink-3:       #ABABAB;
+      --ink-inv:     #FFFFFF;
+      --black:       #141414;
+      --divider:     #EBEBEB;
+
+      /* Buddy Mode header palette — light pastel matching home screen */
+      --buddy-bg:       #DCEEFB;
+      --buddy-bg-mid:   #C8E5F8;
+      --buddy-bg-light: #B8DAF6;
+      --buddy-text:     #1A5FA8;
+      --buddy-text-dim: rgba(26,95,168,0.55);
+      --buddy-surface:  rgba(255,255,255,0.60);
+      --buddy-border:   rgba(26,95,168,0.18);
+
+      --tile-blue:        #DCEEFB;
+      --tile-blue-ink:    #1A5FA8;
+      --tile-green:       #D8F5E8;
+      --tile-green-ink:   #1A6B45;
+      --tile-yellow:      #FEF7D0;
+      --tile-yellow-ink:  #A07A10;
+      --tile-purple:      #EDE8FB;
+      --tile-purple-ink:  #5B3DAA;
+      --tile-pink:        #FDE8EF;
+      --tile-pink-ink:    #B03060;
+      --tile-orange:      #FEEBD0;
+      --tile-orange-ink:  #B05A10;
+      --tile-teal:        #D0F4F4;
+      --tile-teal-ink:    #1A7A7A;
+
+      --maple:   #F59E0B;
+      --coral:   #F43F5E;
+      --success: #10B981;
+
+      --r-sm:  10px; --r-md: 16px; --r-lg: 20px;
+      --r-xl:  24px; --r-2xl: 32px; --r-full: 9999px;
+
+      --sh-card:  0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --sh-float: 0 4px 16px rgba(0,0,0,0.09), 0 1px 4px rgba(0,0,0,0.05);
+      --sh-lift:  0 12px 48px rgba(0,0,0,0.14), 0 4px 16px rgba(0,0,0,0.08);
+      --sh-fab:   0 4px 20px rgba(20,20,20,0.28), 0 2px 6px rgba(20,20,20,0.15);
+      --sh-coral: 0 6px 24px rgba(244,63,94,0.35);
+      --sh-green: 0 6px 24px rgba(16,185,129,0.30);
+
+      --spring:   cubic-bezier(0.34,1.56,0.64,1);
+      --ease-out: cubic-bezier(0.16,1,0.30,1);
+      --font: 'Roboto', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); font-family: var(--font);
+      color: var(--ink); min-height: 100dvh;
+      display: flex; justify-content: center;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+    .shell {
+      width: 100%; max-width: 430px; min-height: 100dvh;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      position: relative; overflow: hidden;
+    }
+
+    /* ── Status bar ──────────────────────────────────────────────── */
+    .status-bar {
+      background: var(--buddy-bg);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px 0;
+      font-size: 15px; font-weight: 600; color: var(--buddy-text);
+      flex-shrink: 0;
+    }
+    .status-icons { display: flex; gap: 6px; align-items: center; }
+    .status-icons svg { width: 16px; height: 16px; color: var(--buddy-text); }
+
+    /* ── Top bar ─────────────────────────────────────────────────── */
+    .top-bar {
+      background: var(--buddy-bg);
+      padding: 10px 16px 18px;
+      display: flex; align-items: center; gap: 12px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(26,95,168,0.12); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 150ms var(--spring), background 150ms ease;
+      -webkit-tap-highlight-color: transparent; flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.88); background: rgba(26,95,168,0.20); }
+    .icon-btn svg { width: 18px; height: 18px; color: var(--buddy-text); }
+
+    .top-bar-center { flex: 1; }
+    .top-title {
+      font-size: 18px; font-weight: 900;
+      letter-spacing: -0.015em; color: #1A3A6B; line-height: 22px;
+    }
+    .top-title span { color: #1A5FA8; }
+    .top-sub { font-size: 12px; color: var(--buddy-text-dim); margin-top: 1px; }
+
+    /* Mode badge */
+    .mode-badge {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(26,95,168,0.12);
+      border: 1px solid rgba(26,95,168,0.25);
+      border-radius: var(--r-full); padding: 5px 11px;
+      font-size: 11px; font-weight: 700; color: #1A5FA8;
+      letter-spacing: 0.03em; flex-shrink: 0;
+    }
+    .mode-badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #1A5FA8;
+      animation: live-pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes live-pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.5; transform: scale(0.7); }
+    }
+
+    /* ── Language direction bar ──────────────────────────────────── */
+    .lang-bar {
+      background: var(--buddy-bg);
+      padding: 0 16px 14px;
+      display: flex; align-items: center; gap: 10px;
+      flex-shrink: 0;
+    }
+    .lang-side {
+      flex: 1; text-align: center;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.55);
+      border: 1.5px solid rgba(26,95,168,0.20);
+      border-radius: var(--r-lg);
+      cursor: pointer;
+      transition: background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .lang-side:hover { background: rgba(255,255,255,0.75); }
+    .lang-side-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--buddy-text-dim);
+      margin-bottom: 2px;
+    }
+    .lang-side-name {
+      font-size: 15px; font-weight: 700; color: #1A3A6B;
+    }
+    .lang-side-sub {
+      font-size: 11px; color: var(--buddy-text-dim); margin-top: 1px;
+    }
+
+    .swap-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--maple); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: 0 4px 14px rgba(245,158,11,0.40);
+      transition: transform 200ms var(--spring), box-shadow 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .swap-btn:active { transform: scale(0.88) rotate(180deg); }
+    .swap-btn svg { width: 18px; height: 18px; color: var(--black); }
+
+    /* ── Feed ────────────────────────────────────────────────────── */
+    .feed {
+      flex: 1; overflow-y: auto;
+      padding: 14px 14px 220px;
+      display: flex; flex-direction: column; gap: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ── Translation output card ─────────────────────────────────── */
+    .translation-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--sh-lift);
+      overflow: hidden;
+      animation: card-in 280ms var(--spring) both;
+    }
+    @keyframes card-in {
+      from { transform: translateY(14px) scale(0.97); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Source text row */
+    .tc-source {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--divider);
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .tc-source-lang {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+    .tc-source-text {
+      font-size: 15px; font-weight: 500; color: var(--ink-2);
+      line-height: 22px; flex: 1;
+    }
+
+    /* Translated text row */
+    .tc-translated {
+      padding: 14px 16px 10px;
+      background: linear-gradient(135deg, #F3EEFF 0%, #EDE8FB 100%);
+    }
+    .tc-trans-lang {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: #7C3AED;
+      margin-bottom: 6px;
+    }
+    .tc-trans-text {
+      font-size: 22px; font-weight: 900;
+      letter-spacing: -0.015em; color: #2D1B6E;
+      line-height: 28px;
+    }
+
+    /* Action strip */
+    .tc-actions {
+      padding: 10px 14px 12px;
+      display: flex; align-items: center; gap: 8px;
+      border-top: 1px solid rgba(124,58,237,0.12);
+    }
+    .tc-play-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: #7C3AED; color: #FFFFFF;
+      border: none; border-radius: var(--r-full);
+      padding: 9px 16px; font-family: var(--font);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+      transition: transform 150ms var(--spring), box-shadow 150ms ease, background 200ms ease;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+    .tc-play-btn:active { transform: scale(0.94); }
+    .tc-play-btn.playing { background: var(--coral); box-shadow: var(--sh-coral); }
+    .tc-play-btn svg { width: 14px; height: 14px; }
+
+    /* Loud speaker button */
+    .tc-loud-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--tile-green); color: var(--tile-green-ink);
+      border: none; border-radius: var(--r-full);
+      padding: 9px 14px; font-family: var(--font);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: transform 150ms var(--spring), background 150ms ease;
+      -webkit-tap-highlight-color: transparent; flex-shrink: 0;
+    }
+    .tc-loud-btn:active { transform: scale(0.94); }
+    .tc-loud-btn.active { background: var(--success); color: white; box-shadow: var(--sh-green); }
+    .tc-loud-btn svg { width: 14px; height: 14px; }
+
+    .tc-copy-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--surface-alt); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 150ms var(--spring), background 150ms ease;
+      -webkit-tap-highlight-color: transparent; margin-left: auto;
+    }
+    .tc-copy-btn:active { transform: scale(0.88); }
+    .tc-copy-btn svg { width: 15px; height: 15px; color: var(--ink-3); }
+
+    .tc-save-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--surface-alt); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 150ms var(--spring), background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tc-save-btn:active { transform: scale(0.88); }
+    .tc-save-btn.saved { background: var(--tile-yellow); }
+    .tc-save-btn svg { width: 15px; height: 15px; color: var(--ink-3); }
+    .tc-save-btn.saved svg { color: var(--maple); }
+
+    /* Loud mode indicator bar */
+    .loud-bar {
+      display: none; align-items: center; gap: 10px;
+      background: var(--success);
+      padding: 10px 16px; border-radius: var(--r-lg);
+      font-size: 13px; font-weight: 700; color: white;
+      animation: card-in 240ms var(--spring) both;
+    }
+    .loud-bar.visible { display: flex; }
+    .loud-bar-icon { font-size: 18px; }
+    .loud-bar-text { flex: 1; line-height: 18px; }
+    .loud-bar-close {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(255,255,255,0.20); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .loud-bar-close svg { width: 12px; height: 12px; color: white; }
+
+    /* ── Section header ──────────────────────────────────────────── */
+    .sec-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 2px 0;
+    }
+    .sec-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--ink-3);
+    }
+    .sec-link {
+      font-size: 12px; font-weight: 600; color: var(--ink-2);
+      cursor: pointer;
+    }
+
+    /* ── Situation phrase packs — horizontal tabs ────────────────── */
+    .pack-tabs-wrap {
+      overflow-x: auto; margin: 0 -14px;
+      padding: 2px 14px 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .pack-tabs-wrap::-webkit-scrollbar { display: none; }
+    .pack-tabs { display: flex; gap: 8px; width: max-content; }
+    .pack-tab {
+      display: flex; align-items: center; gap: 5px;
+      padding: 7px 14px; border-radius: var(--r-full);
+      border: 2px solid var(--divider);
+      background: var(--surface);
+      font-family: var(--font); font-size: 13px; font-weight: 700;
+      color: var(--ink-2); cursor: pointer; white-space: nowrap;
+      transition: all 150ms ease; -webkit-tap-highlight-color: transparent;
+    }
+    .pack-tab:active { transform: scale(0.94); }
+    .pack-tab.active {
+      background: #7C3AED; color: #FFFFFF;
+      border-color: #7C3AED;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.30);
+    }
+
+    /* ── Phrase pack cards ───────────────────────────────────────── */
+    .phrase-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .phrase-item {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: 12px 14px;
+      box-shadow: var(--sh-card);
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer;
+      transition: transform 150ms var(--spring), box-shadow 150ms ease, background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+      border: 1.5px solid transparent;
+    }
+    .phrase-item:active { transform: scale(0.98); }
+    .phrase-item:hover  { background: var(--bg); }
+    .phrase-item.active-phrase {
+      border-color: #7C3AED;
+      box-shadow: var(--sh-float);
+    }
+
+    .pi-body { flex: 1; min-width: 0; }
+    .pi-fr {
+      font-size: 14px; font-weight: 700; color: var(--ink);
+      line-height: 20px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .pi-en {
+      font-size: 12px; color: var(--ink-3);
+      margin-top: 1px; line-height: 16px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .pi-play {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #EDE8FB; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: transform 150ms var(--spring), background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pi-play:active { transform: scale(0.88); }
+    .pi-play.playing { background: var(--coral); }
+    .pi-play svg { width: 14px; height: 14px; color: #7C3AED; }
+    .pi-play.playing svg { color: white; }
+
+    .pi-send {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #7C3AED; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: 0 4px 12px rgba(124,58,237,0.35);
+      transition: transform 150ms var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pi-send:active { transform: scale(0.88); }
+    .pi-send svg { width: 14px; height: 14px; color: white; }
+
+    /* Emergency badge */
+    .emergency-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; padding: 2px 7px;
+      border-radius: var(--r-full);
+      background: var(--tile-pink); color: var(--tile-pink-ink);
+      flex-shrink: 0;
+    }
+
+    /* ── Fixed bottom input bar ──────────────────────── */
+    .input-bar {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 430px;
+      background: var(--surface);
+      border-top: 1px solid var(--divider);
+      padding: 10px 14px 12px;
+      z-index: 25;
+    }
+
+    /* Input row */
+    .input-row {
+      display: flex; align-items: flex-end; gap: 8px;
+    }
+    .input-wrap {
+      flex: 1; position: relative;
+      background: var(--surface-alt);
+      border-radius: var(--r-xl);
+      border: 2px solid transparent;
+      transition: border-color 200ms ease, background 200ms ease;
+      min-height: 46px;
+      display: flex; align-items: flex-end;
+    }
+    .input-wrap.focused {
+      background: var(--surface);
+      border-color: var(--black);
+    }
+    .text-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      font-family: var(--font); font-size: 15px; font-weight: 500;
+      color: var(--ink); resize: none; overflow: hidden;
+      padding: 12px 40px 12px 14px;
+      line-height: 22px; max-height: 120px;
+    }
+    .text-input::placeholder { color: var(--ink-3); }
+    .input-clear {
+      position: absolute; right: 10px; bottom: 11px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--ink-3); border: none; cursor: pointer;
+      display: none; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .input-clear.show { display: flex; }
+    .input-clear svg { width: 10px; height: 10px; color: white; }
+
+    /* Mic button */
+    .mic-btn {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--surface-alt); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: transform 160ms var(--spring), background 150ms ease, box-shadow 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mic-btn:active { transform: scale(0.88); }
+    .mic-btn.recording {
+      background: var(--coral); box-shadow: var(--sh-coral);
+      animation: mic-pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes mic-pulse {
+      0%,100% { box-shadow: var(--sh-coral); }
+      50%      { box-shadow: 0 0 0 10px rgba(244,63,94,0.12), var(--sh-coral); }
+    }
+    .mic-btn svg { width: 20px; height: 20px; color: var(--ink-2); }
+    .mic-btn.recording svg { color: white; }
+
+    /* Translate button */
+    .translate-btn {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: #1A5FA8; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: 0 4px 16px rgba(26,95,168,0.35);
+      transition: transform 160ms var(--spring), opacity 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .translate-btn:active { transform: scale(0.88); }
+    .translate-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+    .translate-btn svg { width: 18px; height: 18px; color: white; }
+
+    /* Hint row above input */
+    .input-hint {
+      display: flex; gap: 6px; margin-bottom: 8px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .input-hint::-webkit-scrollbar { display: none; }
+    .hint-chip {
+      white-space: nowrap;
+      padding: 5px 12px; border-radius: var(--r-full);
+      background: var(--surface-alt);
+      border: 1.5px solid var(--divider);
+      font-size: 12px; font-weight: 600; color: var(--ink-2);
+      cursor: pointer; flex-shrink: 0;
+      transition: background 150ms ease, transform 130ms var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hint-chip:active { transform: scale(0.93); }
+
+    /* ── Loud speaker overlay (full screen) ──────────────────────── */
+    .loud-overlay {
+      position: fixed; inset: 0;
+      background: linear-gradient(160deg, #1A3A6B 0%, #1A5FA8 60%, #2563EB 100%);
+      z-index: 50;
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 40px 32px;
+      gap: 28px;
+    }
+    .loud-overlay.show { display: flex; }
+
+    .loud-close {
+      position: absolute; top: 60px; right: 24px;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255,255,255,0.10); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .loud-close svg { width: 18px; height: 18px; color: rgba(255,255,255,0.7); }
+
+    .loud-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.10em;
+      text-transform: uppercase; color: #93C5FD;
+    }
+    .loud-phrase {
+      font-size: 36px; font-weight: 900;
+      letter-spacing: -0.02em; color: white;
+      text-align: center; line-height: 1.15;
+    }
+    .loud-translation {
+      font-size: 18px; font-weight: 500;
+      color: rgba(255,255,255,0.45); text-align: center; line-height: 1.4;
+    }
+
+    /* Big speaker waveform */
+    .loud-wave {
+      display: flex; align-items: center; gap: 4px; height: 60px;
+    }
+    .lw-bar {
+      width: 5px; border-radius: 3px; background: #93C5FD;
+    }
+    .lw-bar:nth-child(1)  { height: 14px; }
+    .lw-bar:nth-child(2)  { height: 28px; }
+    .lw-bar:nth-child(3)  { height: 44px; }
+    .lw-bar:nth-child(4)  { height: 56px; }
+    .lw-bar:nth-child(5)  { height: 48px; }
+    .lw-bar:nth-child(6)  { height: 36px; }
+    .lw-bar:nth-child(7)  { height: 52px; }
+    .lw-bar:nth-child(8)  { height: 60px; }
+    .lw-bar:nth-child(9)  { height: 46px; }
+    .lw-bar:nth-child(10) { height: 34px; }
+    .lw-bar:nth-child(11) { height: 50px; }
+    .lw-bar:nth-child(12) { height: 38px; }
+    .lw-bar:nth-child(13) { height: 24px; }
+    .lw-bar:nth-child(14) { height: 14px; }
+    .loud-wave.playing .lw-bar {
+      animation: lw-pulse 0.55s ease-in-out infinite alternate;
+    }
+    .loud-wave.playing .lw-bar:nth-child(1)  { animation-delay:  0ms; }
+    .loud-wave.playing .lw-bar:nth-child(2)  { animation-delay: 40ms; }
+    .loud-wave.playing .lw-bar:nth-child(3)  { animation-delay: 80ms; }
+    .loud-wave.playing .lw-bar:nth-child(4)  { animation-delay:120ms; }
+    .loud-wave.playing .lw-bar:nth-child(5)  { animation-delay: 90ms; }
+    .loud-wave.playing .lw-bar:nth-child(6)  { animation-delay: 60ms; }
+    .loud-wave.playing .lw-bar:nth-child(7)  { animation-delay:100ms; }
+    .loud-wave.playing .lw-bar:nth-child(8)  { animation-delay:140ms; }
+    .loud-wave.playing .lw-bar:nth-child(9)  { animation-delay: 70ms; }
+    .loud-wave.playing .lw-bar:nth-child(10) { animation-delay: 50ms; }
+    .loud-wave.playing .lw-bar:nth-child(11) { animation-delay:110ms; }
+    .loud-wave.playing .lw-bar:nth-child(12) { animation-delay: 30ms; }
+    .loud-wave.playing .lw-bar:nth-child(13) { animation-delay: 20ms; }
+    .loud-wave.playing .lw-bar:nth-child(14) { animation-delay: 10ms; }
+    @keyframes lw-pulse {
+      from { transform: scaleY(0.3); opacity: 0.6; }
+      to   { transform: scaleY(1);   opacity: 1; }
+    }
+
+    .loud-play-btn {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: #DCEEFB; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 32px rgba(220,238,251,0.40);
+      transition: transform 180ms var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .loud-play-btn:active { transform: scale(0.9); }
+    .loud-play-btn svg { width: 30px; height: 30px; color: #1A5FA8; }
+
+    .loud-hint {
+      font-size: 13px; color: rgba(255,255,255,0.30);
+      text-align: center; line-height: 20px;
+    }
+
+    /* ── Toast ───────────────────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 90px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--black); color: var(--ink-inv);
+      padding: 10px 18px; border-radius: var(--r-full);
+      font-size: 13px; font-weight: 600;
+      box-shadow: var(--sh-lift); opacity: 0;
+      transition: opacity 200ms ease, transform 220ms var(--spring);
+      pointer-events: none; white-space: nowrap; z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── Bottom nav ──────────────────────────────────────────────── */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 430px;
+      height: 72px;
+      background: var(--surface);
+      border-top: 1px solid var(--divider);
+      display: flex; align-items: center;
+      padding: 0 8px env(safe-area-inset-bottom, 8px);
+      z-index: 20;
+    }
+    .nav-items {
+      display: flex; width: 100%;
+      align-items: center; justify-content: space-around;
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 4px; cursor: pointer; padding: 8px 0;
+      border: none; background: transparent;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 150ms var(--spring);
+    }
+    .nav-item:active { transform: scale(0.88); }
+    .nav-item svg { width: 24px; height: 24px; }
+    .nav-label { font-size: 10px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+    .nav-item.active svg   { color: var(--black); }
+    .nav-item.active .nav-label { color: var(--black); }
+    .nav-item:not(.active) svg   { color: var(--ink-3); }
+    .nav-item:not(.active) .nav-label { color: var(--ink-3); }
+    .nav-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--black); margin-bottom: -6px;
+      opacity: 0;
+    }
+    .nav-item.active .nav-dot { opacity: 1; }
+    .nav-fab {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--black); color: var(--ink-inv);
+      border: none; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--sh-fab);
+      transition: transform 160ms var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-fab:active { transform: scale(0.9); }
+    .nav-fab svg { width: 22px; height: 22px; }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="0" y="9" width="2.5" height="7" rx="1" fill="currentColor"/><rect x="4" y="6" width="2.5" height="10" rx="1" fill="currentColor"/><rect x="8" y="3" width="2.5" height="13" rx="1" fill="currentColor"/><rect x="12" y="0" width="2.5" height="16" rx="1" fill="currentColor" opacity=".4"/></svg>
+      <svg viewBox="0 0 16 12" fill="none"><path d="M8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" fill="currentColor"/><path d="M5.3 7.5A3.8 3.8 0 0 1 8 6.4c1.06 0 2.02.42 2.7 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M0 2.2A11.4 11.4 0 0 1 8 0c3.13 0 5.96 1.26 8 3.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 22 12" fill="none"><rect x="0.5" y="0.5" width="19" height="11" rx="3.5" stroke="currentColor"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M20.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <button class="icon-btn" onclick="window.location.href = '04-dashboard-home.html'">
+      <svg viewBox="0 0 18 18" fill="none"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="top-bar-center">
+      <div class="top-title">Buddy<span>.</span></div>
+      <div class="top-sub">Live translation companion</div>
+    </div>
+    <button class="icon-btn" onclick="toggleVoicePicker()" aria-label="Choose voice" title="Choose voice">
+      <svg viewBox="0 0 18 18" fill="none">
+        <path d="M9 2a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M4 9a5 5 0 0 0 10 0M9 14v3M6.5 17h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="mode-badge">
+      <div class="mode-badge-dot"></div>
+      Live
+    </div>
+  </div>
+
+  <!-- Voice picker panel (hidden by default) -->
+  <div id="voice-picker-panel" style="display:none; background:var(--surface); border-bottom:1px solid var(--divider); max-height:280px; overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-3)">Choose French voice</div>
+      <button onclick="toggleVoicePicker()" style="background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-3)">Done</button>
+    </div>
+    <div style="padding:0 16px 8px;font-size:12px;color:var(--ink-3);line-height:18px;">
+      ⭐ voices are highest quality. Tap a voice then ▶ Try to hear it. Tap the row to select.
+    </div>
+    <div id="voice-list"></div>
+  </div>
+
+  <!-- Language direction bar -->
+  <div class="lang-bar">
+    <div class="lang-side" id="lang-from" onclick="toast('Switch source language')">
+      <div class="lang-side-label">I speak</div>
+      <div class="lang-side-name" id="from-name">English</div>
+      <div class="lang-side-sub" id="from-sub">Source</div>
+    </div>
+
+    <button class="swap-btn" onclick="swapLanguages()">
+      <svg viewBox="0 0 18 18" fill="none">
+        <path d="M3 6h12M12 3l3 3-3 3M15 12H3M6 9l-3 3 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div class="lang-side" style="text-align:right" id="lang-to" onclick="toast('Switch target language')">
+      <div class="lang-side-label">Translate to</div>
+      <div class="lang-side-name" id="to-name">Français</div>
+      <div class="lang-side-sub" id="to-sub">Québécois</div>
+    </div>
+  </div>
+
+  <!-- Feed -->
+  <div class="feed" id="feed">
+
+    <!-- Loud mode bar (hidden until activated) -->
+    <div class="loud-bar" id="loud-bar">
+      <div class="loud-bar-icon">📢</div>
+      <div class="loud-bar-text">Loud Speaker mode on — tap any phrase to play</div>
+      <button class="loud-bar-close" onclick="toggleLoudMode()">
+        <svg viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <!-- Initial translation result (demo) -->
+    <div class="translation-card" id="main-translation">
+      <div class="tc-source">
+        <div style="flex:1">
+          <div class="tc-source-lang">English</div>
+          <div class="tc-source-text" id="tc-src-text">Hello, how was my child's day today?</div>
+        </div>
+      </div>
+      <div class="tc-translated">
+        <div class="tc-trans-lang">Québécois French</div>
+        <div class="tc-trans-text" id="tc-trans-text">Bonjour, comment s'est passée la journée de mon enfant aujourd'hui?</div>
+      </div>
+      <div class="tc-actions">
+        <button class="tc-play-btn" id="main-play-btn" onclick="playTranslation('main')">
+          <svg viewBox="0 0 14 14" fill="none"><polygon points="2,2 12,7 2,12" fill="currentColor"/></svg>
+          Play
+        </button>
+        <button class="tc-loud-btn" id="main-loud-btn" onclick="openLoudMode('Bonjour, comment s\'est passée la journée de mon enfant aujourd\'hui?', 'Hello, how was my child\'s day today?')">
+          <svg viewBox="0 0 14 14" fill="none"><path d="M2 5h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 4a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>
+          Loud
+        </button>
+        <button class="tc-copy-btn" onclick="copyText('Bonjour, comment s\'est passée la journée de mon enfant aujourd\'hui?')">
+          <svg viewBox="0 0 15 15" fill="none"><rect x="4" y="4" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2 11V3a1 1 0 0 1 1-1h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+        <button class="tc-save-btn" id="main-save-btn" onclick="toggleSave('main-save-btn')">
+          <svg viewBox="0 0 15 15" fill="none"><path d="M3 2h9a1 1 0 0 1 1 1v11l-5-3-5 3V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Phrase packs section -->
+    <div class="sec-row">
+      <div class="sec-title">Situation phrases</div>
+      <div class="sec-link" onclick="toast('Browse all phrase packs')">All packs</div>
+    </div>
+
+    <!-- Pack tabs -->
+    <div class="pack-tabs-wrap">
+      <div class="pack-tabs" id="pack-tabs">
+        <button class="pack-tab active" onclick="switchPack('daycare', this)">👶 Daycare</button>
+        <button class="pack-tab" onclick="switchPack('medical', this)">🏥 Medical</button>
+        <button class="pack-tab" onclick="switchPack('work', this)">💼 Work</button>
+        <button class="pack-tab" onclick="switchPack('food', this)">🍽️ Food</button>
+        <button class="pack-tab" onclick="switchPack('transport', this)">🚌 Transit</button>
+      </div>
+    </div>
+
+    <!-- Phrase list -->
+    <div class="phrase-list" id="phrase-list"></div>
+
+  </div><!-- /feed -->
+
+  <!-- Input bar -->
+  <div class="input-bar" id="input-bar">
+    <div class="input-hint" id="hint-row">
+      <div class="hint-chip" onclick="injectHint('Did my child eat well today?')">Did my child eat well?</div>
+      <div class="hint-chip" onclick="injectHint('She has a peanut allergy')">Peanut allergy</div>
+      <div class="hint-chip" onclick="injectHint('What time tomorrow?')">What time tomorrow?</div>
+      <div class="hint-chip" onclick="injectHint('Thank you so much, have a good evening')">Good evening!</div>
+      <div class="hint-chip" onclick="injectHint('I do not understand, can you repeat slowly?')">Repeat slowly</div>
+      <div class="hint-chip" onclick="injectHint('Where is the nearest pharmacy?')">Find pharmacy</div>
+    </div>
+    <div class="input-row">
+      <div class="input-wrap" id="input-wrap">
+        <textarea
+          class="text-input"
+          id="text-input"
+          placeholder="Type to translate…"
+          rows="1"
+          oninput="onInput(this)"
+          onkeydown="onKeyDown(event)"
+        ></textarea>
+        <button class="input-clear" id="input-clear" onclick="clearInput()">
+          <svg viewBox="0 0 10 10" fill="none"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <button class="mic-btn" id="mic-btn" onclick="toggleMic()">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M10 3a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M5 10a5 5 0 0 0 10 0M10 15v3M7 18h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button class="translate-btn" id="translate-btn" disabled onclick="doTranslate()">
+        <svg viewBox="0 0 18 18" fill="none">
+          <path d="M3.75 9h10.5M9.75 4.5 14.25 9l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <div class="nav-items">
+      <button class="nav-item" onclick="window.location.href = '04-dashboard-home.html'">
+        <div class="nav-dot"></div>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 12L12 3l9 9M5 10v9a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" onclick="window.location.href = '05-scenario-detail.html'">
+        <div class="nav-dot"></div>
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="nav-label">Scenarios</span>
+      </button>
+      <button class="nav-fab" onclick="window.location.href = '02-onboarding-situation.html'">
+        <svg viewBox="0 0 22 22" fill="none"><path d="M11 4v14M4 11h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="nav-item active">
+        <div class="nav-dot"></div>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span class="nav-label">Buddy</span>
+      </button>
+      <button class="nav-item" onclick="window.location.href = '08-profile.html'">
+        <div class="nav-dot"></div>
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c0-4.42 3.58-8 8-8s8 3.58 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="nav-label">Profile</span>
+      </button>
+    </div>
+  </nav>
+
+</div><!-- /shell -->
+
+<!-- Loud Speaker Overlay -->
+<div class="loud-overlay" id="loud-overlay">
+  <button class="loud-close" onclick="closeLoudMode()">
+    <svg viewBox="0 0 18 18" fill="none"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div class="loud-label">📢 LOUD SPEAKER</div>
+  <div class="loud-phrase" id="loud-phrase-text">Bonjour, comment s'est passée la journée?</div>
+  <div class="loud-wave" id="loud-wave">
+    <div class="lw-bar"></div><div class="lw-bar"></div><div class="lw-bar"></div>
+    <div class="lw-bar"></div><div class="lw-bar"></div><div class="lw-bar"></div>
+    <div class="lw-bar"></div><div class="lw-bar"></div><div class="lw-bar"></div>
+    <div class="lw-bar"></div><div class="lw-bar"></div><div class="lw-bar"></div>
+    <div class="lw-bar"></div><div class="lw-bar"></div>
+  </div>
+  <button class="loud-play-btn" id="loud-play-btn" onclick="playLoud()">
+    <svg viewBox="0 0 30 30" fill="none"><polygon points="6,4 26,15 6,26" fill="currentColor"/></svg>
+  </button>
+  <div class="loud-translation" id="loud-trans-text">Hello, how was the day?</div>
+  <div class="loud-hint">Tap the button to play aloud · Hand your phone to someone</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   PHRASE PACKS DATA
+══════════════════════════════════════════════════════════════════ */
+const PACKS = {
+  daycare: [
+    { fr:"Bonjour, je viens chercher mon enfant.",                   en:"Hello, I'm here to pick up my child.",             emergency:false },
+    { fr:"Comment s'est passée sa journée aujourd'hui?",             en:"How was his/her day today?",                       emergency:false },
+    { fr:"A-t-il/elle bien mangé?",                                  en:"Did he/she eat well?",                             emergency:false },
+    { fr:"A-t-il/elle fait sa sieste?",                              en:"Did he/she have a nap?",                           emergency:false },
+    { fr:"Est-ce qu'il/elle a joué avec ses amis?",                  en:"Did he/she play with friends?",                    emergency:false },
+    { fr:"Y a-t-il quelque chose d'important à savoir?",             en:"Is there anything important I should know?",       emergency:false },
+    { fr:"À quelle heure dois-je le/la déposer demain?",             en:"What time should I drop him/her off tomorrow?",    emergency:false },
+    { fr:"Merci beaucoup, bonne soirée!",                            en:"Thank you very much, have a good evening!",        emergency:false },
+    { fr:"Mon enfant a des allergies — c'est très important.",       en:"My child has allergies — this is very important.", emergency:true  },
+    { fr:"Appelez-moi immédiatement s'il y a un problème.",          en:"Call me immediately if there is a problem.",       emergency:true  },
+    { fr:"Mon enfant ne se sent pas bien aujourd'hui.",              en:"My child is not feeling well today.",              emergency:true  },
+    { fr:"Il/Elle a besoin de son médicament. Voici les instructions.", en:"He/She needs his/her medication. Here are the instructions.", emergency:true },
+  ],
+  medical: [
+    { fr:"Bonjour, j'ai un rendez-vous.",                            en:"Hello, I have an appointment.",                    emergency:false },
+    { fr:"Je ne parle pas très bien français.",                      en:"I don't speak French very well.",                  emergency:false },
+    { fr:"Pouvez-vous parler plus lentement, s'il vous plaît?",      en:"Can you speak more slowly, please?",               emergency:false },
+    { fr:"J'ai mal ici depuis quelques jours.",                      en:"It has been hurting here for a few days.",         emergency:false },
+    { fr:"Je prends ces médicaments.",                               en:"I am taking these medications.",                   emergency:false },
+    { fr:"Je suis allergique à la pénicilline.",                     en:"I am allergic to penicillin.",                     emergency:true  },
+    { fr:"Avez-vous un interprète disponible?",                      en:"Do you have an interpreter available?",            emergency:false },
+    { fr:"Pouvez-vous écrire ça pour moi?",                         en:"Can you write that down for me?",                  emergency:false },
+    { fr:"Quand dois-je revenir?",                                   en:"When should I come back?",                         emergency:false },
+    { fr:"C'est une urgence. Appelez le 911.",                       en:"This is an emergency. Call 911.",                  emergency:true  },
+    { fr:"J'ai du mal à respirer.",                                  en:"I am having trouble breathing.",                   emergency:true  },
+    { fr:"Je suis diabétique.",                                      en:"I am diabetic.",                                   emergency:true  },
+  ],
+  work: [
+    { fr:"Bonjour, je suis nouveau/nouvelle ici.",                   en:"Hello, I am new here.",                            emergency:false },
+    { fr:"Enchanté(e) de vous rencontrer.",                          en:"Nice to meet you.",                                emergency:false },
+    { fr:"Pourriez-vous m'expliquer ça, s'il vous plaît?",           en:"Could you explain that to me, please?",            emergency:false },
+    { fr:"Je ne comprends pas encore tout, mais j'apprends.",        en:"I don't understand everything yet, but I'm learning.", emergency:false },
+    { fr:"Parlez-vous anglais?",                                     en:"Do you speak English?",                            emergency:false },
+    { fr:"À quelle heure commence la réunion?",                      en:"What time does the meeting start?",                emergency:false },
+    { fr:"Où puis-je trouver...?",                                   en:"Where can I find...?",                             emergency:false },
+    { fr:"Est-ce que je peux vous poser une question?",              en:"May I ask you a question?",                        emergency:false },
+    { fr:"Je reviens dans cinq minutes.",                            en:"I'll be back in five minutes.",                    emergency:false },
+    { fr:"Merci pour votre patience.",                               en:"Thank you for your patience.",                     emergency:false },
+    { fr:"J'ai besoin d'aide avec ce document.",                     en:"I need help with this document.",                  emergency:false },
+    { fr:"Bonne fin de journée!",                                    en:"Have a good rest of your day!",                    emergency:false },
+  ],
+  food: [
+    { fr:"Bonjour, une table pour deux, s'il vous plaît.",           en:"Hello, a table for two, please.",                  emergency:false },
+    { fr:"Est-ce qu'on peut voir le menu?",                          en:"Can we see the menu?",                             emergency:false },
+    { fr:"Qu'est-ce que vous recommandez aujourd'hui?",              en:"What do you recommend today?",                     emergency:false },
+    { fr:"Je voudrais commander, s'il vous plaît.",                  en:"I would like to order, please.",                   emergency:false },
+    { fr:"C'est quoi comme plat exactement?",                        en:"What exactly is this dish?",                       emergency:false },
+    { fr:"Est-ce que c'est sans gluten?",                            en:"Is this gluten-free?",                             emergency:false },
+    { fr:"Je suis végétarien(ne).",                                  en:"I am vegetarian.",                                 emergency:false },
+    { fr:"Pas de fruits de mer, s'il vous plaît.",                   en:"No seafood, please.",                              emergency:false },
+    { fr:"C'est vraiment délicieux, merci!",                         en:"This is really delicious, thank you!",             emergency:false },
+    { fr:"L'addition, s'il vous plaît.",                             en:"The bill, please.",                                emergency:false },
+    { fr:"Ça contient des arachides?",                               en:"Does this contain peanuts?",                       emergency:true  },
+    { fr:"Je fais une réaction allergique. Appelez le 911.",         en:"I am having an allergic reaction. Call 911.",      emergency:true  },
+  ],
+  transport: [
+    { fr:"Excusez-moi, où est l'arrêt d'autobus?",                  en:"Excuse me, where is the bus stop?",                emergency:false },
+    { fr:"Est-ce que ce bus va au centre-ville?",                    en:"Does this bus go downtown?",                       emergency:false },
+    { fr:"À quelle heure passe le prochain bus?",                    en:"What time does the next bus come?",                emergency:false },
+    { fr:"Combien ça coûte pour aller à...?",                        en:"How much does it cost to get to...?",              emergency:false },
+    { fr:"Où est la station de métro la plus proche?",               en:"Where is the nearest metro station?",              emergency:false },
+    { fr:"Je voudrais un ticket, s'il vous plaît.",                  en:"I would like a ticket, please.",                   emergency:false },
+    { fr:"Pouvez-vous m'aider? Je suis perdu(e).",                   en:"Can you help me? I am lost.",                      emergency:false },
+    { fr:"Est-ce que c'est loin à pied?",                            en:"Is it far to walk?",                               emergency:false },
+    { fr:"Pouvez-vous me dire quand descendre?",                     en:"Can you tell me when to get off?",                 emergency:false },
+    { fr:"Merci beaucoup pour votre aide.",                          en:"Thank you very much for your help.",               emergency:false },
+  ],
+};
+
+/* ══════════════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════════════ */
+let state = {
+  fromLang: 'en', toLang: 'fr',
+  currentPack: 'daycare',
+  isLoudMode: false,
+  isMicActive: false,
+  currentLoudPhrase: '', currentLoudTrans: '',
+  savedItems: new Set(),
+};
+
+/* ══════════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════════ */
+window.addEventListener('load', () => {
+  renderPhrases('daycare');
+  // Auto-focus input after short delay
+  setTimeout(() => document.getElementById('text-input').focus(), 400);
+});
+
+/* ══════════════════════════════════════════════════════════════════
+   LANGUAGE SWAP
+══════════════════════════════════════════════════════════════════ */
+function swapLanguages() {
+  [state.fromLang, state.toLang] = [state.toLang, state.fromLang];
+  const fromIsEn = state.fromLang === 'en';
+  document.getElementById('from-name').textContent = fromIsEn ? 'English' : 'Français';
+  document.getElementById('from-sub').textContent  = fromIsEn ? 'Source'  : 'Source';
+  document.getElementById('to-name').textContent   = fromIsEn ? 'Français' : 'English';
+  document.getElementById('to-sub').textContent    = fromIsEn ? 'Québécois' : 'Canadian';
+  toast(fromIsEn ? 'Now translating EN → FR' : 'Now translating FR → EN');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PHRASE PACK
+══════════════════════════════════════════════════════════════════ */
+function switchPack(pack, btn) {
+  state.currentPack = pack;
+  document.querySelectorAll('.pack-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderPhrases(pack);
+}
+
+function renderPhrases(pack) {
+  const list = document.getElementById('phrase-list');
+  list.innerHTML = '';
+  const phrases = PACKS[pack] || [];
+  phrases.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'phrase-item';
+    el.id = `phrase-${i}`;
+    el.innerHTML = `
+      <div class="pi-body">
+        <div class="pi-fr">${p.fr}</div>
+        <div class="pi-en">${p.en}</div>
+      </div>
+      ${p.emergency ? '<span class="emergency-badge">Urgent</span>' : ''}
+      <button class="pi-play" id="pp-${i}" onclick="playPhrase(event,${i})">
+        <svg viewBox="0 0 14 14" fill="none"><polygon points="2,2 12,7 2,12" fill="currentColor"/></svg>
+      </button>
+      <button class="pi-send" onclick="sendPhraseToLoud(${i})">
+        <svg viewBox="0 0 14 14" fill="none"><path d="M2 7h9M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    `;
+    el.addEventListener('click', e => {
+      if (e.target.closest('.pi-play,.pi-send')) return;
+      highlightPhrase(i, p);
+    });
+    list.appendChild(el);
+  });
+}
+
+function highlightPhrase(idx, p) {
+  document.querySelectorAll('.phrase-item').forEach(el => el.classList.remove('active-phrase'));
+  document.getElementById(`phrase-${idx}`).classList.add('active-phrase');
+
+  // Show in main translation card
+  document.getElementById('tc-src-text').textContent   = p.en;
+  document.getElementById('tc-trans-text').textContent = p.fr;
+  document.getElementById('main-translation').style.animation = 'none';
+  requestAnimationFrame(() => {
+    document.getElementById('main-translation').style.animation = 'card-in 260ms var(--spring) both';
+  });
+
+  // Scroll to top
+  document.getElementById('feed').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function playPhrase(e, idx) {
+  e.stopPropagation();
+  const phrases = PACKS[state.currentPack];
+  const p = phrases[idx];
+  const btn = document.getElementById(`pp-${idx}`);
+
+  btn.classList.add('playing');
+  speak(p.fr, 'fr-CA', () => btn.classList.remove('playing'));
+  setTimeout(() => btn.classList.remove('playing'), 3000);
+}
+
+function sendPhraseToLoud(idx) {
+  const phrases = PACKS[state.currentPack];
+  const p = phrases[idx];
+  openLoudMode(p.fr, p.en);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   TEXT INPUT
+══════════════════════════════════════════════════════════════════ */
+function onInput(el) {
+  // Auto-resize
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+
+  const hasText = el.value.trim().length > 0;
+  document.getElementById('input-clear').classList.toggle('show', hasText);
+  document.getElementById('translate-btn').disabled = !hasText;
+  document.getElementById('input-wrap').classList.toggle('focused', document.activeElement === el);
+}
+
+function onKeyDown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!document.getElementById('translate-btn').disabled) doTranslate();
+  }
+}
+
+function clearInput() {
+  const el = document.getElementById('text-input');
+  el.value = ''; el.style.height = 'auto';
+  document.getElementById('input-clear').classList.remove('show');
+  document.getElementById('translate-btn').disabled = true;
+}
+
+function injectHint(text) {
+  const el = document.getElementById('text-input');
+  el.value = text; el.focus();
+  onInput(el);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   TRANSLATE (demo — maps to static responses)
+══════════════════════════════════════════════════════════════════ */
+const DEMO_TRANSLATIONS = {
+  "did my child eat well?"      : "Est-ce que mon enfant a bien mangé?",
+  "she has allergies"           : "Elle a des allergies.",
+  "what time tomorrow?"         : "À quelle heure demain?",
+  "thank you so much"           : "Merci beaucoup!",
+  "hello"                       : "Bonjour!",
+  "goodbye"                     : "Au revoir!",
+  "where is the bathroom?"      : "Où sont les toilettes?",
+  "i don't understand"          : "Je ne comprends pas.",
+  "can you help me?"            : "Pouvez-vous m'aider?",
+  "my child is sick"            : "Mon enfant est malade.",
+};
+
+function doTranslate() {
+  const el   = document.getElementById('text-input');
+  const text = el.value.trim();
+  if (!text) return;
+
+  const key        = text.toLowerCase();
+  const translated = DEMO_TRANSLATIONS[key] ||
+    `[Québécois FR] ${text}`; // fallback for demo
+
+  // Show in main card with animation
+  document.getElementById('tc-src-text').textContent   = text;
+  document.getElementById('tc-trans-text').textContent = translated;
+  document.getElementById('main-translation').style.animation = 'none';
+  requestAnimationFrame(() => {
+    document.getElementById('main-translation').style.animation = 'card-in 280ms var(--spring) both';
+  });
+
+  clearInput();
+  document.getElementById('feed').scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Auto-play the translation
+  setTimeout(() => {
+    playTranslation('main');
+  }, 350);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   AUDIO PLAYBACK
+══════════════════════════════════════════════════════════════════ */
+function playTranslation(id) {
+  const text = document.getElementById('tc-trans-text').textContent;
+  const btn  = document.getElementById('main-play-btn');
+  btn.classList.add('playing');
+  btn.innerHTML = `<svg viewBox="0 0 14 14" fill="none"><rect x="2" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="9" y="2" width="3" height="10" rx="1" fill="currentColor"/></svg> Playing…`;
+  speak(text, 'fr-CA', () => {
+    btn.classList.remove('playing');
+    btn.innerHTML = `<svg viewBox="0 0 14 14" fill="none"><polygon points="2,2 12,7 2,12" fill="currentColor"/></svg> Play`;
+  });
+  setTimeout(() => {
+    btn.classList.remove('playing');
+    btn.innerHTML = `<svg viewBox="0 0 14 14" fill="none"><polygon points="2,2 12,7 2,12" fill="currentColor"/></svg> Play`;
+  }, 4000);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   VOICE ENGINE — best available voice, natural prosody
+══════════════════════════════════════════════════════════════════ */
+let _cachedVoices = [];
+
+function loadVoices() {
+  _cachedVoices = window.speechSynthesis.getVoices();
+  // Rebuild voice picker if panel is open
+  const panel = document.getElementById('voice-picker-panel');
+  if (panel && panel.style.display !== 'none') buildVoicePicker();
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+/* Score voices — higher = more natural */
+function scoreVoice(v) {
+  let score = 0;
+  const n = v.name.toLowerCase();
+  // Premium neural voices score highest
+  if (/google/.test(n))                          score += 50;
+  if (/premium|enhanced|neural|natural/.test(n)) score += 40;
+  if (/microsoft/.test(n))                       score += 30;
+  // Known high-quality French voices
+  if (/amélie|amelie/.test(n))                   score += 35;
+  if (/thomas/.test(n))                          score += 30;
+  if (/virginie|audrey|marine|juliette/.test(n)) score += 30;
+  if (/nicolas|pierre|claude/.test(n))           score += 25;
+  if (/veronique/.test(n))                       score += 20;
+  // Penalise clearly low-quality patterns
+  if (/compact|legacy|basic/.test(n))            score -= 20;
+  // fr-CA preferred over fr-FR for Quebec
+  if (v.lang === 'fr-CA')                        score += 15;
+  else if (v.lang === 'fr-FR')                   score += 5;
+  return score;
+}
+
+function getBestVoice(lang, gender) {
+  const voices = _cachedVoices.length ? _cachedVoices : window.speechSynthesis.getVoices();
+  // Prefer fr-CA, fall back to any fr
+  const exact   = voices.filter(v => v.lang === 'fr-CA');
+  const broader = voices.filter(v => v.lang.startsWith('fr'));
+  const pool    = exact.length ? exact : broader;
+  if (!pool.length) return null;
+
+  // Check if user has manually chosen a voice
+  const manualVoiceName = localStorage.getItem('alloSelectedVoice');
+  if (manualVoiceName) {
+    const manual = voices.find(v => v.name === manualVoiceName);
+    if (manual) return manual;
+  }
+
+  const femaleHints = /female|femme|amelie|amélie|alice|sarah|virginie|audrey|marine|juliette|veronique|fiona|siri/i;
+  const maleHints   = /male|homme|thomas|pierre|nicolas|claude|daniel|martin/i;
+
+  // Sort by score descending
+  const scored = pool.map(v => ({ v, s: scoreVoice(v) })).sort((a, b) => b.s - a.s);
+
+  if (gender === 'female') {
+    return (scored.find(x => femaleHints.test(x.v.name)) || scored[0]).v;
+  } else if (gender === 'male') {
+    return (scored.find(x => maleHints.test(x.v.name)) || scored[scored.length - 1]).v;
+  }
+  return scored[0].v;
+}
+
+/* Natural prosody — add micro-pauses at punctuation via SSML-like comma injection */
+function addNaturalPauses(text) {
+  return text
+    .replace(/([.!?])\s+/g, '$1, ')   // pause after sentence-end
+    .replace(/([,;:])\s+/g, '$1 ');    // slight pause after comma
+}
+
+function speak(text, lang, onEnd) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+
+  const gender  = localStorage.getItem('alloVoiceGender') || 'female';
+  const natural = addNaturalPauses(text);
+  const utt     = new SpeechSynthesisUtterance(natural);
+  utt.lang      = lang;
+  utt.rate      = 0.82;  // conversational, not rushed
+  utt.pitch     = 1.0;   // neutral pitch — avoid robotic pitch shifts
+  utt.volume    = 1.0;
+
+  const bestVoice = getBestVoice(lang, gender);
+  if (bestVoice) utt.voice = bestVoice;
+  if (onEnd) utt.onend = onEnd;
+
+  // Allow browser to fully resolve voice before speaking
+  setTimeout(() => window.speechSynthesis.speak(utt), 100);
+}
+
+/* ── Voice picker UI ─────────────────────────────────────────── */
+function buildVoicePicker() {
+  const voices  = _cachedVoices.length ? _cachedVoices : window.speechSynthesis.getVoices();
+  const frVoices = voices.filter(v => v.lang.startsWith('fr'));
+  const list     = document.getElementById('voice-list');
+  if (!list) return;
+  list.innerHTML = '';
+
+  if (frVoices.length === 0) {
+    list.innerHTML = '<div style="padding:12px;color:var(--ink-3);font-size:13px;">No French voices found on this device. Try Google Chrome for the best selection.</div>';
+    return;
+  }
+
+  const selected = localStorage.getItem('alloSelectedVoice');
+  const scored   = frVoices.map(v => ({ v, s: scoreVoice(v) })).sort((a, b) => b.s - a.s);
+
+  scored.forEach(({ v, s }) => {
+    const row = document.createElement('div');
+    row.style.cssText = `display:flex;align-items:center;gap:10px;padding:11px 14px;
+      border-bottom:1px solid var(--divider);cursor:pointer;
+      background:${v.name === selected ? 'var(--tile-blue)' : 'transparent'};
+      transition:background 150ms ease;`;
+    row.innerHTML = `
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.name}</div>
+        <div style="font-size:11px;color:var(--ink-3);margin-top:1px">${v.lang}${s >= 40 ? ' · ⭐ High quality' : s >= 20 ? ' · Good' : ''}</div>
+      </div>
+      <button style="background:var(--tile-purple);color:var(--tile-purple-ink);border:none;border-radius:var(--r-full);padding:5px 12px;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0"
+        onclick="event.stopPropagation();previewVoice('${v.name.replace(/'/g,"\\'")}')">▶ Try</button>
+      ${v.name === selected ? '<div style="font-size:18px">✓</div>' : ''}
+    `;
+    row.addEventListener('click', () => {
+      localStorage.setItem('alloSelectedVoice', v.name);
+      buildVoicePicker();
+      showToast(`Voice set: ${v.name}`);
+    });
+    list.appendChild(row);
+  });
+}
+
+function previewVoice(name) {
+  const voices = _cachedVoices.length ? _cachedVoices : window.speechSynthesis.getVoices();
+  const voice  = voices.find(v => v.name === name);
+  if (!voice) return;
+  window.speechSynthesis.cancel();
+  const utt   = new SpeechSynthesisUtterance('Bonjour! Comment puis-je vous aider aujourd\'hui?');
+  utt.voice   = voice;
+  utt.lang    = voice.lang;
+  utt.rate    = 0.82;
+  utt.pitch   = 1.0;
+  setTimeout(() => window.speechSynthesis.speak(utt), 80);
+}
+
+function toggleVoicePicker() {
+  const panel = document.getElementById('voice-picker-panel');
+  const isOpen = panel.style.display !== 'none';
+  panel.style.display = isOpen ? 'none' : 'block';
+  if (!isOpen) buildVoicePicker();
+}
+
+function showToast(msg) { toast(msg); }
+
+/* ══════════════════════════════════════════════════════════════════
+   LOUD SPEAKER MODE
+══════════════════════════════════════════════════════════════════ */
+function openLoudMode(phrase, translation) {
+  state.currentLoudPhrase = phrase;
+  state.currentLoudTrans  = translation;
+  document.getElementById('loud-phrase-text').textContent = phrase;
+  document.getElementById('loud-trans-text').textContent  = translation;
+  document.getElementById('loud-overlay').classList.add('show');
+  document.getElementById('loud-wave').classList.remove('playing');
+
+  // Auto-play after brief delay
+  setTimeout(playLoud, 400);
+}
+
+function closeLoudMode() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  document.getElementById('loud-overlay').classList.remove('show');
+  document.getElementById('loud-wave').classList.remove('playing');
+}
+
+function playLoud() {
+  const wave = document.getElementById('loud-wave');
+  const btn  = document.getElementById('loud-play-btn');
+  wave.classList.add('playing');
+  btn.innerHTML = `<svg viewBox="0 0 30 30" fill="none"><rect x="5" y="5" width="7" height="20" rx="2" fill="currentColor"/><rect x="18" y="5" width="7" height="20" rx="2" fill="currentColor"/></svg>`;
+
+  speak(state.currentLoudPhrase, 'fr-CA', () => {
+    wave.classList.remove('playing');
+    btn.innerHTML = `<svg viewBox="0 0 30 30" fill="none"><polygon points="6,4 26,15 6,26" fill="currentColor"/></svg>`;
+  });
+  setTimeout(() => {
+    wave.classList.remove('playing');
+    btn.innerHTML = `<svg viewBox="0 0 30 30" fill="none"><polygon points="6,4 26,15 6,26" fill="currentColor"/></svg>`;
+  }, 5000);
+}
+
+function toggleLoudMode() {
+  const bar = document.getElementById('loud-bar');
+  state.isLoudMode = !state.isLoudMode;
+  bar.classList.toggle('visible', state.isLoudMode);
+  toast(state.isLoudMode ? '📢 Loud Speaker mode on' : 'Loud Speaker mode off');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MIC TOGGLE (demo)
+══════════════════════════════════════════════════════════════════ */
+let micTimer;
+function toggleMic() {
+  const btn = document.getElementById('mic-btn');
+  state.isMicActive = !state.isMicActive;
+  btn.classList.toggle('recording', state.isMicActive);
+  if (state.isMicActive) {
+    toast('🎙 Listening…');
+    micTimer = setTimeout(() => {
+      state.isMicActive = false;
+      btn.classList.remove('recording');
+      document.getElementById('text-input').value = "Did my child eat well today?";
+      onInput(document.getElementById('text-input'));
+      toast('Voice captured — tap → to translate');
+    }, 2200);
+  } else {
+    clearTimeout(micTimer);
+    toast('Recording cancelled');
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   COPY + SAVE
+══════════════════════════════════════════════════════════════════ */
+function copyText(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard!'));
+  } else { toast('Copied!'); }
+}
+
+function toggleSave(btnId) {
+  const btn = document.getElementById(btnId);
+  btn.classList.toggle('saved');
+  toast(btn.classList.contains('saved') ? '🔖 Phrase saved!' : 'Removed from saved');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════════════════ */
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// Input focus border
+document.getElementById('text-input').addEventListener('focus', () => {
+  document.getElementById('input-wrap').classList.add('focused');
+});
+document.getElementById('text-input').addEventListener('blur', () => {
+  document.getElementById('input-wrap').classList.remove('focused');
+});
+</script>
+</body>
+</html>

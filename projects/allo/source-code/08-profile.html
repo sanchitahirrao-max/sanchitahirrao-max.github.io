@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Allo — Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:          #F5F5F7;
+      --surface:     #FFFFFF;
+      --surface-alt: #F0F0F3;
+      --ink:         #0A0A0A;
+      --ink-2:       #6B6B6B;
+      --ink-3:       #ABABAB;
+      --ink-inv:     #FFFFFF;
+      --black:       #141414;
+      --divider:     #EBEBEB;
+      --tile-blue:   #DCEEFB; --tile-blue-ink: #1A5FA8;
+      --tile-green:  #D8F5E8; --tile-green-ink: #1A6B45;
+      --tile-yellow: #FEF7D0; --tile-yellow-ink: #A07A10;
+      --tile-purple: #EDE8FB; --tile-purple-ink: #5B3DAA;
+      --tile-pink:   #FDE8EF; --tile-pink-ink: #B03060;
+      --tile-orange: #FEEBD0; --tile-orange-ink: #B05A10;
+      --tile-teal:   #D0F4F4; --tile-teal-ink: #1A7A7A;
+      --maple:   #F59E0B;
+      --coral:   #F43F5E;
+      --success: #10B981;
+      --r-sm: 10px; --r-md: 16px; --r-lg: 20px;
+      --r-xl: 24px; --r-2xl: 32px; --r-full: 9999px;
+      --sh-card:  0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --sh-float: 0 4px 16px rgba(0,0,0,0.09), 0 1px 4px rgba(0,0,0,0.05);
+      --sh-fab:   0 4px 20px rgba(20,20,20,0.28), 0 2px 6px rgba(20,20,20,0.15);
+      --sh-coral: 0 6px 24px rgba(244,63,94,0.35);
+      --sh-green: 0 6px 24px rgba(16,185,129,0.28);
+      --spring:   cubic-bezier(0.34,1.56,0.64,1);
+      --ease-out: cubic-bezier(0.16,1,0.30,1);
+      --font: 'Roboto', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); font-family: var(--font);
+      color: var(--ink); min-height: 100dvh;
+      display: flex; justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell {
+      width: 100%; max-width: 430px; min-height: 100dvh;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+    }
+
+    /* ── Status bar ─────────────────────────────────────────────── */
+    .status-bar {
+      background: var(--surface);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px 0;
+      font-size: 15px; font-weight: 600; color: var(--ink);
+      flex-shrink: 0;
+    }
+    .status-icons { display: flex; gap: 6px; align-items: center; }
+    .status-icons svg { width: 16px; height: 16px; }
+
+    /* ── Top nav ────────────────────────────────────────────────── */
+    .top-nav {
+      background: var(--surface);
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 16px 14px; flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--surface-alt); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 150ms var(--spring), background 150ms ease;
+      -webkit-tap-highlight-color: transparent; flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.88); }
+    .icon-btn svg { width: 18px; height: 18px; color: var(--ink-2); }
+    .nav-title { flex: 1; font-size: 17px; font-weight: 900; letter-spacing: -0.01em; }
+
+    /* Settings button */
+    .settings-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--surface-alt); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 150ms var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .settings-btn:active { transform: scale(0.88); }
+    .settings-btn svg { width: 18px; height: 18px; color: var(--ink-2); }
+
+    /* ── Scrollable feed ────────────────────────────────────────── */
+    .feed {
+      flex: 1; overflow-y: auto;
+      padding: 0 0 calc(72px + 24px);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ── Hero card ──────────────────────────────────────────────── */
+    .hero-card {
+      background: var(--surface);
+      padding: 24px 20px 20px;
+      margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 0;
+    }
+
+    /* Avatar + name row */
+    .avatar-row {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+    }
+    .avatar-wrap {
+      position: relative; flex-shrink: 0;
+    }
+    .avatar-circle {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: var(--tile-blue);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--sh-float);
+    }
+    .avatar-circle svg { width: 44px; height: 44px; }
+    .avatar-edit {
+      position: absolute; bottom: 0; right: 0;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--black); border: 3px solid var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .avatar-edit svg { width: 11px; height: 11px; color: white; }
+
+    .name-block { flex: 1; }
+    .profile-name {
+      font-size: 24px; font-weight: 900;
+      letter-spacing: -0.02em; color: var(--ink);
+      line-height: 28px;
+    }
+    .profile-email {
+      font-size: 13px; color: var(--ink-3); margin-top: 2px;
+    }
+    .edit-name-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--surface-alt); border: none; border-radius: var(--r-full);
+      padding: 5px 12px; font-family: var(--font);
+      font-size: 12px; font-weight: 600; color: var(--ink-2);
+      cursor: pointer; margin-top: 8px;
+      transition: background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .edit-name-btn:active { background: var(--divider); }
+    .edit-name-btn svg { width: 12px; height: 12px; }
+
+    /* Stats strip */
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-tile {
+      border-radius: var(--r-lg);
+      padding: 12px 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 22px; font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .stat-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+
+    /* ── Section wrapper ────────────────────────────────────────── */
+    .section {
+      padding: 0 14px;
+      margin-bottom: 6px;
+    }
+    .sec-label {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--ink-3); margin-bottom: 10px; padding: 0 2px;
+    }
+
+    /* ── Mode card ──────────────────────────────────────────────── */
+    .mode-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      padding: 16px;
+      box-shadow: var(--sh-card);
+      display: flex; flex-direction: column; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .mode-row {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .mode-icon {
+      width: 44px; height: 44px; border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .mode-body { flex: 1; }
+    .mode-name  { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .mode-desc  { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+    .mode-switch-row {
+      display: flex; gap: 8px;
+    }
+    .mode-btn {
+      flex: 1; height: 40px; border-radius: var(--r-full);
+      border: 2px solid var(--divider);
+      background: var(--surface-alt); cursor: pointer;
+      font-family: var(--font); font-size: 13px; font-weight: 700;
+      color: var(--ink-2);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 150ms ease; -webkit-tap-highlight-color: transparent;
+    }
+    .mode-btn:active { transform: scale(0.96); }
+    .mode-btn.active {
+      background: var(--black); color: white; border-color: var(--black);
+    }
+
+    /* ── Language pair card ─────────────────────────────────────── */
+    .lang-pair-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      padding: 16px; box-shadow: var(--sh-card);
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: transform 150ms var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .lang-pair-card:active { transform: scale(0.98); }
+    .flag-pair { display: flex; align-items: center; gap: -4px; }
+    .flag-wrap {
+      width: 40px; height: 27px; border-radius: 5px;
+      overflow: hidden; box-shadow: var(--sh-card);
+      flex-shrink: 0;
+    }
+    .flag-wrap svg { width: 100%; height: 100%; }
+    .flag-wrap + .flag-wrap { margin-left: -8px; }
+    .lang-pair-body { flex: 1; }
+    .lang-pair-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .lang-pair-sub   { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+    .lang-pair-chevron svg { width: 16px; height: 16px; color: var(--ink-3); }
+
+    /* ── Settings list ──────────────────────────────────────────── */
+    .settings-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--sh-card);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .setting-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--divider);
+      cursor: pointer;
+      transition: background 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-row:active { background: var(--surface-alt); }
+    .setting-icon {
+      width: 36px; height: 36px; border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 17px;
+    }
+    .setting-body { flex: 1; }
+    .setting-name  { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .setting-desc  { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+    .setting-right { display: flex; align-items: center; gap: 6px; }
+    .setting-value {
+      font-size: 13px; font-weight: 600; color: var(--ink-3);
+    }
+    .setting-chevron svg { width: 14px; height: 14px; color: var(--ink-3); }
+
+    /* Toggle switch */
+    .toggle {
+      width: 44px; height: 26px; border-radius: var(--r-full);
+      background: var(--divider); border: none; cursor: pointer;
+      position: relative; flex-shrink: 0;
+      transition: background 200ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .toggle.on { background: var(--black); }
+    .toggle-thumb {
+      position: absolute; top: 3px; left: 3px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: white;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.20);
+      transition: transform 200ms var(--spring);
+    }
+    .toggle.on .toggle-thumb { transform: translateX(18px); }
+
+    /* ── Voice card ─────────────────────────────────────────────── */
+    .voice-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--sh-card);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .vc-header {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--divider);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .vc-icon {
+      width: 40px; height: 40px; border-radius: var(--r-sm);
+      background: var(--tile-pink);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .vc-body { flex: 1; }
+    .vc-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .vc-sub   { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+    .vc-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; padding: 3px 9px;
+      border-radius: var(--r-full);
+      background: var(--tile-green); color: var(--tile-green-ink);
+      flex-shrink: 0;
+    }
+    .vc-badge.not-set { background: var(--tile-yellow); color: var(--tile-yellow-ink); }
+
+    /* Waveform display */
+    .vc-wave {
+      padding: 14px 16px;
+      display: flex; align-items: center; gap: 3px; height: 52px;
+    }
+    .wv-bar {
+      flex: 1; border-radius: 2px;
+      background: var(--tile-green-ink);
+      opacity: 0.5;
+    }
+    .wv-bar:nth-child(1){height:8px} .wv-bar:nth-child(2){height:16px}
+    .wv-bar:nth-child(3){height:28px} .wv-bar:nth-child(4){height:38px}
+    .wv-bar:nth-child(5){height:44px} .wv-bar:nth-child(6){height:32px}
+    .wv-bar:nth-child(7){height:20px} .wv-bar:nth-child(8){height:40px}
+    .wv-bar:nth-child(9){height:48px} .wv-bar:nth-child(10){height:36px}
+    .wv-bar:nth-child(11){height:24px} .wv-bar:nth-child(12){height:42px}
+    .wv-bar:nth-child(13){height:30px} .wv-bar:nth-child(14){height:18px}
+    .wv-bar:nth-child(15){height:12px} .wv-bar:nth-child(16){height:8px}
+
+    .vc-actions {
+      padding: 0 16px 16px;
+      display: flex; gap: 8px;
+    }
+    .vc-btn {
+      flex: 1; height: 42px; border-radius: var(--r-full);
+      border: none; font-family: var(--font);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 150ms var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vc-btn:active { transform: scale(0.95); }
+    .vc-btn.play {
+      background: var(--surface-alt); color: var(--ink-2);
+      border: 2px solid var(--divider);
+    }
+    .vc-btn.re-record {
+      background: var(--coral); color: white;
+      box-shadow: var(--sh-coral);
+    }
+    .vc-btn svg { width: 15px; height: 15px; }
+
+    /* ── Achievements ───────────────────────────────────────────── */
+    .achievements-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--sh-card);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .ach-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--divider);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .ach-header-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .ach-see-all { font-size: 12px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+
+    .ach-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 12px; padding: 14px 16px;
+    }
+    .ach-item {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 5px; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ach-icon {
+      width: 52px; height: 52px; border-radius: var(--r-lg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      transition: transform 150ms var(--spring);
+    }
+    .ach-item:active .ach-icon { transform: scale(0.9); }
+    .ach-name {
+      font-size: 10px; font-weight: 700; color: var(--ink-2);
+      text-align: center; line-height: 13px;
+    }
+    .ach-icon.locked { opacity: 0.28; filter: grayscale(1); }
+
+    /* ── Daily goal selector ────────────────────────────────────── */
+    .goal-row {
+      display: flex; gap: 8px;
+    }
+    .goal-chip {
+      flex: 1; height: 44px; border-radius: var(--r-full);
+      border: 2px solid var(--divider);
+      background: var(--surface-alt); cursor: pointer;
+      font-family: var(--font); font-size: 13px; font-weight: 700;
+      color: var(--ink-2);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 150ms ease; -webkit-tap-highlight-color: transparent;
+    }
+    .goal-chip:active { transform: scale(0.95); }
+    .goal-chip.active {
+      background: var(--black); color: white; border-color: var(--black);
+    }
+
+    /* ── Danger zone ────────────────────────────────────────────── */
+    .danger-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      box-shadow: var(--sh-card);
+      overflow: hidden; margin-bottom: 12px;
+    }
+    .danger-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--divider);
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: background 150ms ease;
+    }
+    .danger-row:last-child { border-bottom: none; }
+    .danger-row:active { background: var(--surface-alt); }
+    .danger-icon { font-size: 18px; flex-shrink: 0; width: 28px; text-align: center; }
+    .danger-label { flex: 1; font-size: 15px; font-weight: 600; }
+    .danger-label.red { color: var(--coral); }
+
+    /* ── Bottom nav ─────────────────────────────────────────────── */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 430px;
+      height: 72px;
+      background: var(--surface);
+      border-top: 1px solid var(--divider);
+      display: flex; align-items: center;
+      padding: 0 8px env(safe-area-inset-bottom, 8px);
+      z-index: 20;
+    }
+    .nav-items {
+      display: flex; width: 100%;
+      align-items: center; justify-content: space-around;
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 4px; cursor: pointer; padding: 8px 0;
+      border: none; background: transparent;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 150ms var(--spring);
+    }
+    .nav-item:active { transform: scale(0.88); }
+    .nav-item svg { width: 24px; height: 24px; }
+    .nav-label { font-size: 10px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+    .nav-item.active svg   { color: var(--black); }
+    .nav-item.active .nav-label { color: var(--black); }
+    .nav-item:not(.active) svg   { color: var(--ink-3); }
+    .nav-item:not(.active) .nav-label { color: var(--ink-3); }
+    .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--black); margin-bottom: -6px; opacity: 0; }
+    .nav-item.active .nav-dot { opacity: 1; }
+    .nav-fab {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--black); color: var(--ink-inv);
+      border: none; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--sh-fab);
+      transition: transform 160ms var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-fab:active { transform: scale(0.9); }
+    .nav-fab svg { width: 22px; height: 22px; }
+
+    /* ── Toast ──────────────────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 90px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--black); color: var(--ink-inv);
+      padding: 10px 18px; border-radius: var(--r-full);
+      font-size: 13px; font-weight: 600;
+      box-shadow: var(--sh-float); opacity: 0;
+      transition: opacity 200ms ease, transform 220ms var(--spring);
+      pointer-events: none; white-space: nowrap; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="0" y="9" width="2.5" height="7" rx="1" fill="currentColor"/><rect x="4" y="6" width="2.5" height="10" rx="1" fill="currentColor"/><rect x="8" y="3" width="2.5" height="13" rx="1" fill="currentColor"/><rect x="12" y="0" width="2.5" height="16" rx="1" fill="currentColor" opacity=".3"/></svg>
+      <svg viewBox="0 0 16 12" fill="none"><path d="M8 10a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" fill="currentColor"/><path d="M5.3 7.5A3.8 3.8 0 0 1 8 6.4c1.06 0 2.02.42 2.7 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M0 2.2A11.4 11.4 0 0 1 8 0c3.13 0 5.96 1.26 8 3.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 22 12" fill="none"><rect x="0.5" y="0.5" width="19" height="11" rx="3.5" stroke="currentColor"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M20.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <!-- Top nav -->
+  <div class="top-nav">
+    <button class="icon-btn" onclick="window.location.href='04-dashboard-home.html'">
+      <svg viewBox="0 0 18 18" fill="none"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="nav-title">Profile</div>
+    <button class="settings-btn" onclick="toast('Settings coming soon')">
+      <svg viewBox="0 0 18 18" fill="none">
+        <circle cx="9" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.22 3.22l1.42 1.42M13.36 13.36l1.42 1.42M3.22 14.78l1.42-1.42M13.36 4.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Feed -->
+  <div class="feed">
+
+    <!-- Hero card -->
+    <div class="hero-card">
+      <div class="avatar-row">
+        <div class="avatar-wrap">
+          <div class="avatar-circle">
+            <svg viewBox="0 0 52 52" fill="none">
+              <circle cx="26" cy="16" r="9" fill="#3A7FC1" opacity="0.85"/>
+              <path d="M8 48c0-9.94 8.06-18 18-18s18 8.06 18 18" fill="#3A7FC1" opacity="0.5"/>
+            </svg>
+          </div>
+          <div class="avatar-edit" onclick="toast('Change avatar')">
+            <svg viewBox="0 0 12 12" fill="none"><path d="M8.5 1.5a1.4 1.4 0 0 1 2 2L4 10H2v-2L8.5 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="name-block">
+          <div class="profile-name">Maria</div>
+          <div class="profile-email">maria@email.com</div>
+          <button class="edit-name-btn" onclick="toast('Edit name')">
+            <svg viewBox="0 0 12 12" fill="none"><path d="M8.5 1.5a1.4 1.4 0 0 1 2 2L4 10H2v-2L8.5 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+            Edit name
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-strip">
+        <div class="stat-tile" style="background:var(--tile-yellow)">
+          <div class="stat-num" style="color:var(--maple)">🔥 8</div>
+          <div class="stat-label" style="color:var(--tile-yellow-ink)">Day streak</div>
+        </div>
+        <div class="stat-tile" style="background:var(--tile-green)">
+          <div class="stat-num" style="color:var(--tile-green-ink)">142</div>
+          <div class="stat-label" style="color:var(--tile-green-ink)">Words learned</div>
+        </div>
+        <div class="stat-tile" style="background:var(--tile-blue)">
+          <div class="stat-num" style="color:var(--tile-blue-ink)">4</div>
+          <div class="stat-label" style="color:var(--tile-blue-ink)">Scenarios</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode section -->
+    <div class="section">
+      <div class="sec-label">App mode</div>
+      <div class="mode-card">
+        <div class="mode-row">
+          <div class="mode-icon" style="background:var(--tile-blue)">📚</div>
+          <div class="mode-body">
+            <div class="mode-name" id="mode-name">Learn the Language</div>
+            <div class="mode-desc" id="mode-desc">Flashcards, vocabulary, progress tracking</div>
+          </div>
+        </div>
+        <div class="mode-switch-row">
+          <button class="mode-btn active" id="mode-learn-btn" onclick="switchMode('learn')">📚 Learn</button>
+          <button class="mode-btn"        id="mode-buddy-btn" onclick="switchMode('buddy')">🗣️ Buddy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Language pair -->
+    <div class="section">
+      <div class="sec-label">Language pair</div>
+      <div class="lang-pair-card" onclick="window.location.href='01-onboarding-language-select.html'">
+        <div class="flag-pair">
+          <!-- Canada flag -->
+          <div class="flag-wrap">
+            <svg viewBox="0 0 44 29" fill="none">
+              <rect width="11" height="29" fill="#D52B1E"/>
+              <rect x="11" width="22" height="29" fill="#FFFFFF"/>
+              <rect x="33" width="11" height="29" fill="#D52B1E"/>
+              <path d="M22 4.5l1.1 3.3 3.2-.5-2 2.4 1.8 1.2-2.6.3.4 3.2-1.9-1.5v4.1l-.5-2h-.9l-.5 2v-4.1l-1.9 1.5.4-3.2-2.6-.3 1.8-1.2-2-2.4 3.2.5z" fill="#D52B1E"/>
+            </svg>
+          </div>
+          <!-- Quebec flag -->
+          <div class="flag-wrap">
+            <svg viewBox="0 0 44 29" fill="none">
+              <rect width="19.5" height="13" fill="#003DA5"/>
+              <rect x="24.5" width="19.5" height="13" fill="#003DA5"/>
+              <rect y="16" width="19.5" height="13" fill="#003DA5"/>
+              <rect x="24.5" y="16" width="19.5" height="13" fill="#003DA5"/>
+              <rect x="19.5" width="5" height="29" fill="#FFFFFF"/>
+              <rect y="13" width="44" height="3" fill="#FFFFFF"/>
+              <g transform="translate(9.75,6.5) scale(0.38)"><ellipse cx="0" cy="-5" rx="1.8" ry="2.5" fill="#FFFFFF"/><ellipse cx="-6.5" cy="2.5" rx="1.8" ry="2.5" fill="#FFFFFF"/><ellipse cx="6.5" cy="2.5" rx="1.8" ry="2.5" fill="#FFFFFF"/><rect x="-3.5" y="5" width="7" height="2.5" rx="0.5" fill="#FFFFFF"/><rect x="-2" y="7.5" width="4" height="3.5" rx="0.5" fill="#FFFFFF"/></g>
+              <g transform="translate(34.25,6.5) scale(0.38)"><ellipse cx="0" cy="-5" rx="1.8" ry="2.5" fill="#FFFFFF"/><ellipse cx="-6.5" cy="2.5" rx="1.8" ry="2.5" fill="#FFFFFF"/><ellipse cx="6.5" cy="2.5" rx="1.8" ry="2.5" fill="#FFFFFF"/><rect x="-3.5" y="5" width="7" height="2.5" rx="0.5" fill="#FFFFFF"/><rect x="-2" y="7.5" width="4" height="3.5" rx="0.5" fill="#FFFFFF"/></g>
+              <g transform="translate(9.75,22.5) scale(0.38)"><ellipse cx="0" cy="-5" rx="1.8" ry="2.5" fill="#FFFFFF"/><ellipse cx="-6.5" cy="2.5" rx="1.8" ry="2.5" fill="#FFFFFF"/><ellipse cx="6.5" cy="2.5" rx="1.8" ry="2.5" fill="#FFFFFF"/><rect x="-3.5" y="5" width="7" height="2.5" rx="0.5" fill="#FFFFFF"/><rect x="-2" y="7.5" width="4" height="3.5" rx="0.5" fill="#FFFFFF"/></g>
+              <g transform="translate(34.25,22.5) scale(0.38)"><ellipse cx="0" cy="-5" rx="1.8" ry="2.5" fill="#FFFFFF"/><ellipse cx="-6.5" cy="2.5" rx="1.8" ry="2.5" fill="#FFFFFF"/><ellipse cx="6.5" cy="2.5" rx="1.8" ry="2.5" fill="#FFFFFF"/><rect x="-3.5" y="5" width="7" height="2.5" rx="0.5" fill="#FFFFFF"/><rect x="-2" y="7.5" width="4" height="3.5" rx="0.5" fill="#FFFFFF"/></g>
+            </svg>
+          </div>
+        </div>
+        <div class="lang-pair-body">
+          <div class="lang-pair-title">English → Québécois French</div>
+          <div class="lang-pair-sub">Tap to change language pair</div>
+        </div>
+        <div class="lang-pair-chevron">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily goal -->
+    <div class="section">
+      <div class="sec-label">Daily goal</div>
+      <div class="settings-card" style="padding:14px 16px 16px; margin-bottom:0">
+        <div class="goal-row">
+          <button class="goal-chip active" id="goal-5"  onclick="setGoal(5)">🌱 5/day</button>
+          <button class="goal-chip"        id="goal-10" onclick="setGoal(10)">🔥 10/day</button>
+          <button class="goal-chip"        id="goal-20" onclick="setGoal(20)">⚡ 20/day</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice profile -->
+    <div class="section">
+      <div class="sec-label">Voice profile</div>
+      <div class="voice-card">
+        <div class="vc-header">
+          <div class="vc-icon">🎙️</div>
+          <div class="vc-body">
+            <div class="vc-title">My Voice</div>
+            <div class="vc-sub">Used in Buddy Mode loud speaker</div>
+          </div>
+          <div class="vc-badge">Saved</div>
+        </div>
+        <div class="vc-wave">
+          <div class="wv-bar"></div><div class="wv-bar"></div><div class="wv-bar"></div>
+          <div class="wv-bar"></div><div class="wv-bar"></div><div class="wv-bar"></div>
+          <div class="wv-bar"></div><div class="wv-bar"></div><div class="wv-bar"></div>
+          <div class="wv-bar"></div><div class="wv-bar"></div><div class="wv-bar"></div>
+          <div class="wv-bar"></div><div class="wv-bar"></div><div class="wv-bar"></div>
+          <div class="wv-bar"></div>
+        </div>
+        <div class="vc-actions">
+          <button class="vc-btn play" onclick="playVoice()">
+            <svg viewBox="0 0 15 15" fill="none"><polygon points="3,2 13,7.5 3,13" fill="currentColor"/></svg>
+            Play sample
+          </button>
+          <button class="vc-btn re-record" onclick="toast('Opening voice recorder…')">
+            <svg viewBox="0 0 15 15" fill="none"><path d="M7.5 1a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3z" stroke="currentColor" stroke-width="1.4"/><path d="M3 8a4.5 4.5 0 0 0 9 0M7.5 12.5v2M5.5 14.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Re-record
+          </button>
+        </div>
+      </div>
+
+      <!-- Playback voice gender preference -->
+      <div class="settings-card" style="margin-top:10px">
+        <div class="setting-row" style="border-bottom:none; cursor:default">
+          <div class="setting-icon" style="background:var(--tile-purple)">🗣️</div>
+          <div class="setting-body">
+            <div class="setting-name">Default playback voice</div>
+            <div class="setting-desc">Used when your voice clone isn't set up</div>
+          </div>
+        </div>
+        <div style="padding:0 16px 14px; display:flex; gap:8px;">
+          <button class="goal-chip active" id="voice-female" onclick="setVoiceGender('female')" style="flex:1;height:42px">
+            👩 Female
+          </button>
+          <button class="goal-chip" id="voice-male" onclick="setVoiceGender('male')" style="flex:1;height:42px">
+            👨 Male
+          </button>
+          <button class="goal-chip" id="voice-neutral" onclick="setVoiceGender('neutral')" style="flex:1;height:42px">
+            🎙️ Neutral
+          </button>
+        </div>
+        <div style="padding:0 16px 14px;">
+          <button onclick="previewVoice()" style="
+            width:100%; height:40px; border-radius:var(--r-full);
+            background:var(--tile-blue); color:var(--tile-blue-ink);
+            border:none; font-family:var(--font); font-size:13px; font-weight:700;
+            cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;
+          ">
+            <svg viewBox="0 0 15 15" fill="none" style="width:14px;height:14px"><polygon points="3,2 13,7.5 3,13" fill="currentColor"/></svg>
+            Preview this voice
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="section">
+      <div class="sec-label">Achievements</div>
+      <div class="achievements-card">
+        <div class="ach-header">
+          <div class="ach-header-title">4 of 12 earned</div>
+          <div class="ach-see-all" onclick="toast('Viewing all achievements')">See all</div>
+        </div>
+        <div class="ach-grid">
+          <div class="ach-item" onclick="toast('🌱 First Word — Learned your first vocabulary card')">
+            <div class="ach-icon" style="background:var(--tile-green)">🌱</div>
+            <div class="ach-name">First Word</div>
+          </div>
+          <div class="ach-item" onclick="toast('🎯 Situation Ready — Completed your first scenario')">
+            <div class="ach-icon" style="background:var(--tile-blue)">🎯</div>
+            <div class="ach-name">Situation Ready</div>
+          </div>
+          <div class="ach-item" onclick="toast('🔥 On Fire — 7-day streak!')">
+            <div class="ach-icon" style="background:var(--tile-yellow)">🔥</div>
+            <div class="ach-name">On Fire</div>
+          </div>
+          <div class="ach-item" onclick="toast('🍁 Quebec Local — 3 Quebec scenarios complete')">
+            <div class="ach-icon" style="background:var(--tile-orange)">🍁</div>
+            <div class="ach-name">Québec Local</div>
+          </div>
+          <div class="ach-item" onclick="toast('Locked — Complete Daycare + Parent-Teacher scenarios')">
+            <div class="ach-icon locked" style="background:var(--surface-alt)">👶</div>
+            <div class="ach-name" style="color:var(--ink-3)">Super Parent</div>
+          </div>
+          <div class="ach-item" onclick="toast('Locked — Learn 50 cards')">
+            <div class="ach-icon locked" style="background:var(--surface-alt)">💬</div>
+            <div class="ach-name" style="color:var(--ink-3)">Conversationalist</div>
+          </div>
+          <div class="ach-item" onclick="toast('Locked — Record your voice')">
+            <div class="ach-icon locked" style="background:var(--surface-alt)">🎙️</div>
+            <div class="ach-name" style="color:var(--ink-3)">Voice Brave</div>
+          </div>
+          <div class="ach-item" onclick="toast('Locked — Complete Medical scenarios')">
+            <div class="ach-icon locked" style="background:var(--surface-alt)">🏥</div>
+            <div class="ach-name" style="color:var(--ink-3)">Health Hero</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- App settings -->
+    <div class="section">
+      <div class="sec-label">Settings</div>
+      <div class="settings-card">
+        <div class="setting-row" onclick="toggleDark()">
+          <div class="setting-icon" style="background:var(--tile-purple)">🌙</div>
+          <div class="setting-body">
+            <div class="setting-name">Dark Mode</div>
+            <div class="setting-desc">Switch to dark theme</div>
+          </div>
+          <div class="setting-right">
+            <button class="toggle" id="dark-toggle" onclick="event.stopPropagation();toggleDark()">
+              <div class="toggle-thumb"></div>
+            </button>
+          </div>
+        </div>
+        <div class="setting-row" onclick="toast('Notification settings')">
+          <div class="setting-icon" style="background:var(--tile-yellow)">🔔</div>
+          <div class="setting-body">
+            <div class="setting-name">Notifications</div>
+            <div class="setting-desc">Daily practice reminders</div>
+          </div>
+          <div class="setting-right">
+            <button class="toggle on" id="notif-toggle" onclick="event.stopPropagation();toggleNotif()">
+              <div class="toggle-thumb"></div>
+            </button>
+          </div>
+        </div>
+        <div class="setting-row" onclick="toast('Audio settings')">
+          <div class="setting-icon" style="background:var(--tile-teal)">🔊</div>
+          <div class="setting-body">
+            <div class="setting-name">Audio Speed</div>
+            <div class="setting-desc">Pronunciation playback rate</div>
+          </div>
+          <div class="setting-right">
+            <span class="setting-value">Normal</span>
+            <div class="setting-chevron"><svg viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
+        <div class="setting-row" onclick="toast('Data & privacy settings')">
+          <div class="setting-icon" style="background:var(--tile-green)">🔒</div>
+          <div class="setting-body">
+            <div class="setting-name">Privacy & Data</div>
+            <div class="setting-desc">Manage your data</div>
+          </div>
+          <div class="setting-right">
+            <div class="setting-chevron"><svg viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
+        <div class="setting-row" onclick="toast('App version 1.0.0 — Built with Allo')">
+          <div class="setting-icon" style="background:var(--surface-alt)">ℹ️</div>
+          <div class="setting-body">
+            <div class="setting-name">About Allo</div>
+            <div class="setting-desc">Version 1.0.0 · Made in Montréal</div>
+          </div>
+          <div class="setting-right">
+            <div class="setting-chevron"><svg viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="section">
+      <div class="sec-label">Account</div>
+      <div class="danger-card">
+        <div class="danger-row" onclick="toast('Signing out…')">
+          <div class="danger-icon">👋</div>
+          <div class="danger-label">Sign out</div>
+          <svg viewBox="0 0 14 14" fill="none" style="width:14px;height:14px;color:var(--ink-3)"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="danger-row" onclick="confirmDelete()">
+          <div class="danger-icon">🗑️</div>
+          <div class="danger-label red">Delete account</div>
+          <svg viewBox="0 0 14 14" fill="none" style="width:14px;height:14px;color:var(--ink-3)"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:8px"></div>
+  </div><!-- /feed -->
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <div class="nav-items">
+      <button class="nav-item" onclick="window.location.href='04-dashboard-home.html'">
+        <div class="nav-dot"></div>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 12L12 3l9 9M5 10v9a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" onclick="window.location.href='05-scenario-detail.html'">
+        <div class="nav-dot"></div>
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span class="nav-label">Scenarios</span>
+      </button>
+      <button class="nav-fab" onclick="window.location.href='02-onboarding-situation.html'">
+        <svg viewBox="0 0 22 22" fill="none"><path d="M11 4v14M4 11h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="nav-item" onclick="window.location.href='07-buddy-mode.html'">
+        <div class="nav-dot"></div>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span class="nav-label">Buddy</span>
+      </button>
+      <button class="nav-item active">
+        <div class="nav-dot"></div>
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c0-4.42 3.58-8 8-8s8 3.58 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="nav-label">Profile</span>
+      </button>
+    </div>
+  </nav>
+
+</div><!-- /shell -->
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ── Mode switch ─────────────────────────────────────────────── */
+  function switchMode(mode) {
+    const isLearn = mode === 'learn';
+    document.getElementById('mode-learn-btn').classList.toggle('active', isLearn);
+    document.getElementById('mode-buddy-btn').classList.toggle('active', !isLearn);
+    document.getElementById('mode-name').textContent = isLearn ? 'Learn the Language' : 'Buddy Mode';
+    document.getElementById('mode-desc').textContent = isLearn
+      ? 'Flashcards, vocabulary, progress tracking'
+      : 'Live translator, loud speaker, phrase packs';
+    toast(isLearn ? '📚 Switched to Learn mode' : '🗣️ Switched to Buddy mode');
+  }
+
+  /* ── Daily goal ──────────────────────────────────────────────── */
+  function setGoal(n) {
+    [5,10,20].forEach(v => {
+      document.getElementById(`goal-${v}`).classList.toggle('active', v === n);
+    });
+    const labels = {5:'🌱 Light — 5 cards/day',10:'🔥 Regular — 10 cards/day',20:'⚡ Intensive — 20 cards/day'};
+    toast(`Goal updated: ${labels[n]}`);
+  }
+
+  /* ── Voice play ──────────────────────────────────────────────── */
+  /* ── Voice gender ─────────────────────────────────────────────── */
+  let voiceGender = 'female';
+  function setVoiceGender(gender) {
+    voiceGender = gender;
+    ['female','male','neutral'].forEach(g => {
+      document.getElementById('voice-' + g).classList.toggle('active', g === gender);
+    });
+    localStorage.setItem('alloVoiceGender', gender);
+    toast(`Playback voice set to ${gender}`);
+  }
+
+  function previewVoice() {
+    const phrases = {
+      female:  'Bonjour! Comment puis-je vous aider aujourd\'hui?',
+      male:    'Bonjour! Comment puis-je vous aider aujourd\'hui?',
+      neutral: 'Bonjour! Comment puis-je vous aider aujourd\'hui?',
+    };
+    speakWithGender(phrases[voiceGender], 'fr-CA', voiceGender);
+  }
+
+  function speakWithGender(text, lang, gender) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utt   = new SpeechSynthesisUtterance(text);
+    utt.lang    = lang;
+    utt.rate    = 0.88;
+    utt.pitch   = gender === 'female' ? 1.2 : gender === 'male' ? 0.8 : 1.0;
+    const voices = window.speechSynthesis.getVoices();
+    const frVoices = voices.filter(v => v.lang.startsWith('fr'));
+    if (frVoices.length > 0) {
+      if (gender === 'female') {
+        utt.voice = frVoices.find(v => /female|femme|woman|fiona|amelie|marie/i.test(v.name)) || frVoices[0];
+      } else if (gender === 'male') {
+        utt.voice = frVoices.find(v => /male|homme|man|thomas|pierre|nicolas/i.test(v.name)) || frVoices[frVoices.length - 1];
+      } else {
+        utt.voice = frVoices[0];
+      }
+    }
+    window.speechSynthesis.speak(utt);
+  }
+
+  // Load saved preference
+  window.addEventListener('load', () => {
+    const saved = localStorage.getItem('alloVoiceGender');
+    if (saved) setVoiceGender(saved);
+    // Load voices (needed for Chrome)
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  });
+
+  function playVoice() {
+    toast('Playing voice sample…');
+    speakWithGender('Bonjour, je suis Maria. Comment puis-je vous aider?', 'fr-CA', voiceGender);
+  }
+
+  /* ── Toggles ─────────────────────────────────────────────────── */
+  function toggleDark() {
+    const t = document.getElementById('dark-toggle');
+    t.classList.toggle('on');
+    toast(t.classList.contains('on') ? 'Dark mode on' : 'Dark mode off');
+  }
+  function toggleNotif() {
+    const t = document.getElementById('notif-toggle');
+    t.classList.toggle('on');
+    toast(t.classList.contains('on') ? 'Notifications on' : 'Notifications off');
+  }
+
+  /* ── Danger zone ─────────────────────────────────────────────── */
+  function confirmDelete() {
+    toast('⚠️ Delete account? (prototype — no action taken)');
+  }
+
+  /* ── Toast ───────────────────────────────────────────────────── */
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+</script>
+</body>
+</html>

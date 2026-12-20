@@ -1,0 +1,10 @@
+.env*
+node_modules/
+testpilot-runner/node_modules/
+testpilot-runner/test-results/
+testpilot-runner/playwright-report/
+testpilot-runner/run-history.json
+testpilot-runner/_test_*
+__pycache__/
+.vercel/
+*.log
