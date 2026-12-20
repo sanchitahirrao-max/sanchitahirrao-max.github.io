@@ -14,13 +14,24 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: https://sanchitahirrao-max.github.io/product-by-sanchit/
+      url: https://sanchitahirrao-max.github.io/
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Update portfolio links for root Pages URL
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          old = b"https://sanchitahirrao-max.github.io/product-by-sanchit/"
+          new = b"https://sanchitahirrao-max.github.io/"
+          for page in Path(".").rglob("*.html"):
+              contents = page.read_bytes()
+              if old in contents:
+                  page.write_bytes(contents.replace(old, new))
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
