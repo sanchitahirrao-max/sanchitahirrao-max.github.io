@@ -4,7 +4,7 @@ AI Agent Assist is a calm conversation workspace for customer support. Contextua
 
 ## Brand
 
-Use the full **AI Agent Assist** name in customer-facing surfaces. The mark is two connected, rounded loops, suggesting a representative and their companion working together. Use a plain wordmark and avoid gradients, sparkle marks, and floating assistant launchers.
+Use the full **AI Agent Assist** name in customer-facing surfaces. The mark is a solid navy product tile containing a white conversation shape and a geometric “A” monogram, expressing confident, conversation-led assistance. Use the mark consistently without gradients, decorative sparkles, or floating assistant launchers.
 
 ## Color
 

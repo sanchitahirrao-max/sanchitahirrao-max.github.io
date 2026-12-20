@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef } from 'react'
 import { useVoiceAgent } from '../hooks/useVoiceAgent'
+import { TandemIcon } from '../components/TandemIcon'
 
 const STATE_CONFIG = {
   idle:      { label: 'Ready',      dot: '#61718A', pulse: false, ring: '#CCD8EA' },
@@ -161,18 +162,7 @@ export default function AgentPage() {
         padding: '0 16px',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{
-            width: '32px', height: '32px', borderRadius: '8px',
-            backgroundColor: '#163A6F',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-              stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-              <line x1="12" y1="19" x2="12" y2="22"/>
-            </svg>
-          </div>
+          <TandemIcon size={32} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
             <span style={{ fontSize: '14px', fontWeight: '700', color: '#163A6F' }}>AI Agent Assist</span>
             <span style={{ fontSize: '11px', color: '#61718A' }}>AI Voice Agent · Customer Support Workspace</span>
