@@ -51,6 +51,24 @@ jobs:
               if count != 1:
                   raise RuntimeError("Homepage head element not found")
               home.write_bytes(updated)
+          # Keep the homepage under LinkedIn's 3 MiB crawler limit without compressing artwork.
+          import base64
+          import hashlib
+          directory = Path("assets/embedded")
+          directory.mkdir(parents=True, exist_ok=True)
+          extensions = {b"jpeg": "jpg", b"png": "png", b"webp": "webp", b"gif": "gif", b"svg+xml": "svg", b"avif": "avif"}
+          def externalize(match):
+              fmt, encoded = match.groups()
+              data = base64.b64decode(encoded, validate=True)
+              filename = hashlib.sha256(data).hexdigest() + "." + extensions[fmt]
+              (directory / filename).write_bytes(data)
+              return ("/assets/embedded/" + filename).encode()
+          contents = home.read_bytes()
+          updated = re.sub(rb"data:image/(jpeg|png|webp|gif|svg\+xml|avif);base64,([A-Za-z0-9+/=]+)", externalize, contents)
+          home.write_bytes(updated)
+          print(f"Homepage reduced from {len(contents)} to {len(updated)} bytes.")
+          if len(updated) >= 3145728:
+              raise RuntimeError("Homepage remains above LinkedIn crawler size limit")
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
