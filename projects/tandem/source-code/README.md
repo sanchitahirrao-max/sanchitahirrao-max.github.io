@@ -9,7 +9,7 @@ Requirements: Node.js 18 or newer.
     npm install
     npm run dev
 
-Open http://127.0.0.1:5178 and click **Demo Call**. A fictional delivery-support conversation plays in about ten seconds. Use Guidance, Search Cases, Create Case, Call Summary, and Ask Tandem. Knowledge links open the bundled demo support guide. The conversation is followed by a contextual assistance shelf, using the light blue and teal Tandem design.
+Open http://127.0.0.1:5178 and click **Demo Call**. A fictional delivery-support conversation plays in about ten seconds, with guidance on the left and the live transcript on the right. You can also type or paste a customer statement into the transcript panel and select **Analyze text** to generate guidance without starting a call. Use Guidance, Search Cases, Create Case, Call Summary, and Ask Tandem. Knowledge links open the bundled demo support guide.
 
     npm run build
 

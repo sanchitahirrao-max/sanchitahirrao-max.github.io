@@ -53,9 +53,24 @@ export default function App() {
   const { messages: wsMessages, status, clearTranscript: clearWs } = useWebSocket(WS_URL)
 
   const [liveMessages, setLiveMessages] = useState([])
+  const [manualText, setManualText] = useState('')
   const addLiveMessage = useCallback(msg => {
     setLiveMessages(prev => mergeMessage(prev, msg))
   }, [])
+
+  const submitManualText = useCallback(event => {
+    event.preventDefault()
+    const text = manualText.trim()
+    if (!text) return
+    addLiveMessage({
+      id: `manual-${Date.now()}`,
+      speaker: 'customer',
+      text,
+      isFinal: true,
+      timestamp: new Date().toISOString(),
+    })
+    setManualText('')
+  }, [manualText, addLiveMessage])
 
   const { isCapturing, captureStatus, captureError, customerAudio, startCapture, stopCapture, addCustomerAudio } =
     useTranscription({ onTranscript: addLiveMessage, language })
@@ -161,6 +176,7 @@ export default function App() {
     setElapsed(0)
     clearWs()
     setLiveMessages([])
+    setManualText('')
     setTranslations({})
     translatedIdsRef.current = new Set()
     clearSuggestionsRef.current?.()
@@ -230,8 +246,35 @@ const demoLines = [
           <div className="tandem-toolbar-controls"><LanguageSelector value={language} onChange={setLanguage} disabled={isCapturing || demoRunning} /><AudioCaptureButton captureStatus={captureStatus} captureError={captureError} onStart={startCapture} onStop={stopCapture} onAddCustomerAudio={addCustomerAudio} /></div>
           <div className="tandem-toolbar-controls"><button className="tandem-button tandem-primary" onClick={startDemo} disabled={isCapturing}>{demoRunning ? 'Restart demo' : 'Demo Call'}</button>{allMessages.length > 0 && <button className="tandem-button" onClick={clearAll}>Clear conversation</button>}</div>
         </div>
-        <section id="conversation" className="tandem-conversation-section"><TranscriptPanel messages={allMessagesWithTranslations} callEnded={callEnded} /></section>
-        <TandemPanel finalMessages={finalMessages} allMessages={allMessagesWithTranslations} callEnded={callEnded} callContext={{ accountId, accountName, contactName, phone, callId }} onClearSuggestions={fn => { clearSuggestionsRef.current = fn }} />
+        <div className="tandem-workspace-grid">
+          <div className="tandem-workspace-column tandem-assistance-column">
+            <TandemPanel finalMessages={finalMessages} allMessages={allMessagesWithTranslations} callEnded={callEnded} callContext={{ accountId, accountName, contactName, phone, callId }} onClearSuggestions={fn => { clearSuggestionsRef.current = fn }} />
+          </div>
+          <section id="conversation" className="tandem-workspace-column tandem-conversation-section" aria-labelledby="transcript-heading">
+            <div className="tandem-column-heading">
+              <div><p className="tandem-eyebrow">Customer conversation</p><h2 id="transcript-heading">Live transcript</h2></div>
+              <span className="tandem-column-status"><span className={demoRunning || isCapturing ? 'live-dot is-live' : 'live-dot'} />{allMessages.length ? `${allMessages.length} turns` : 'Waiting'}</span>
+            </div>
+            <TranscriptPanel messages={allMessagesWithTranslations} callEnded={callEnded} />
+            <form className="tandem-manual-composer" onSubmit={submitManualText}>
+              <label htmlFor="manual-customer-text">Type or paste what the customer said</label>
+              <textarea
+                id="manual-customer-text"
+                value={manualText}
+                onChange={event => setManualText(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' && !event.shiftKey) submitManualText(event)
+                }}
+                placeholder="Example: My delivery arrived damaged and I need a replacement by tomorrow."
+                rows="3"
+              />
+              <div className="tandem-composer-footer">
+                <span>Press Enter to analyze · Shift + Enter for a new line</span>
+                <button className="tandem-button tandem-primary" type="submit" disabled={!manualText.trim()}>Analyze text</button>
+              </div>
+            </form>
+          </section>
+        </div>
         <footer className="tandem-footer"><span>Thoughtful support. One conversation at a time.</span><span>Public portfolio demo</span></footer>
       </main>
     </div>

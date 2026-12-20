@@ -1,6 +1,6 @@
 # Tandem UI guidelines
 
-Tandem is a calm conversation workspace for customer support. The conversation is the primary surface; contextual assistance sits beneath it in a shared shelf.
+Tandem is a calm conversation workspace for customer support. Contextual assistance occupies the left side of a shared workspace, while the live transcript and manual text entry stay visible on the right. The columns stack into a single flow on smaller screens.
 
 ## Brand
 
