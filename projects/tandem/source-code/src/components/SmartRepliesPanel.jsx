@@ -34,7 +34,7 @@ function SuggestionCard({ suggestion, index }) {
     <div style={{
       backgroundColor: '#FFFFFF',
       border: '1px solid #EAE5FF',
-      borderLeft: '3px solid #126C68',
+      borderLeft: '3px solid #163A6F',
       borderRadius: '8px',
       padding: '10px 12px',
       display: 'flex', flexDirection: 'column', gap: '8px',
@@ -46,7 +46,7 @@ function SuggestionCard({ suggestion, index }) {
       onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 3px 10px rgba(97,53,254,0.14)' }}
       onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 1px 4px rgba(97,53,254,0.07)' }}
     >
-      <p style={{ fontSize: '17px', color: '#21383B', lineHeight: '1.55', margin: 0 }}>
+      <p style={{ fontSize: '17px', color: '#17243E', lineHeight: '1.55', margin: 0 }}>
         {suggestion.text}
       </p>
 
@@ -54,8 +54,8 @@ function SuggestionCard({ suggestion, index }) {
         {suggestion.source && (
           <span style={{
             fontSize: '15px', fontWeight: '600',
-            color: '#126C68', backgroundColor: '#E6F1FB',
-            border: '1px solid #D5E3EF',
+            color: '#163A6F', backgroundColor: '#E8EEF8',
+            border: '1px solid #CCD8EA',
             borderRadius: '20px', padding: '2px 8px',
             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
             maxWidth: '130px',
@@ -71,14 +71,14 @@ function SuggestionCard({ suggestion, index }) {
             style={{
               display: 'inline-flex', alignItems: 'center', gap: '3px',
               fontSize: '15px', fontWeight: '600',
-              color: '#126C68', textDecoration: 'none',
-              backgroundColor: '#E6F1FB',
-              border: '1px solid #D5E3EF',
+              color: '#163A6F', textDecoration: 'none',
+              backgroundColor: '#E8EEF8',
+              border: '1px solid #CCD8EA',
               borderRadius: '20px', padding: '2px 8px',
               whiteSpace: 'nowrap', flexShrink: 0,
             }}
             onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#C5E8FF' }}
-            onMouseLeave={e => { e.currentTarget.style.backgroundColor = '#E6F1FB' }}
+            onMouseLeave={e => { e.currentTarget.style.backgroundColor = '#E8EEF8' }}
           >
             ↗ Article
           </a>
@@ -90,9 +90,9 @@ function SuggestionCard({ suggestion, index }) {
             marginLeft: 'auto',
             display: 'inline-flex', alignItems: 'center', gap: '4px',
             fontSize: '15px', fontWeight: '600',
-            color: copied ? '#256F3A' : '#126C68',
-            backgroundColor: copied ? '#F5FAE5' : '#E6F1FB',
-            border: `1px solid ${copied ? '#30914C' : '#D5E3EF'}`,
+            color: copied ? '#256F3A' : '#163A6F',
+            backgroundColor: copied ? '#F5FAE5' : '#E8EEF8',
+            border: `1px solid ${copied ? '#30914C' : '#CCD8EA'}`,
             borderRadius: '20px', padding: '3px 10px',
             cursor: 'pointer', flexShrink: 0,
             transition: 'all 0.15s',
@@ -113,7 +113,7 @@ export function SmartRepliesPanel({ finalMessages }) {
     <div style={{
       width: '288px', flexShrink: 0,
       display: 'flex', flexDirection: 'column',
-      backgroundColor: '#E6F1FB',
+      backgroundColor: '#E8EEF8',
       borderLeft: '1px solid #EAE5FF',
       overflow: 'hidden',
     }}>
@@ -122,13 +122,13 @@ export function SmartRepliesPanel({ finalMessages }) {
         flexShrink: 0,
         padding: '9px 14px',
         borderBottom: '1px solid #EAE5FF',
-        background: '#126C68',
+        background: '#163A6F',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
           <div style={{
             width: '24px', height: '24px', borderRadius: '8px',
-            background: '#126C68',
+            background: '#163A6F',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
             boxShadow: '0 2px 6px rgba(97,53,254,0.3)',
           }}>
@@ -137,12 +137,12 @@ export function SmartRepliesPanel({ finalMessages }) {
               <path d="M12 2 L13.5 9 L20 10 L13.5 11 L12 18 L10.5 11 L4 10 L10.5 9 Z" />
             </svg>
           </div>
-          <span style={{ fontSize: '18px', fontWeight: '700', color: '#21383B' }}>Smart Replies</span>
+          <span style={{ fontSize: '18px', fontWeight: '700', color: '#17243E' }}>Smart Replies</span>
         </div>
         <span style={{
           fontSize: '14px', fontWeight: '700', letterSpacing: '0.5px',
-          color: '#126C68', backgroundColor: '#E6F1FB',
-          border: '1px solid #D5E3EF',
+          color: '#163A6F', backgroundColor: '#E8EEF8',
+          border: '1px solid #CCD8EA',
           borderRadius: '20px', padding: '2px 8px',
           textTransform: 'uppercase',
         }}>AI · KB</span>
@@ -155,7 +155,7 @@ export function SmartRepliesPanel({ finalMessages }) {
             {[80, 60, 70].map((h, i) => (
               <div key={i} style={{
                 height: `${h}px`, borderRadius: '8px',
-                background: 'linear-gradient(90deg, #EAE5FF 0%, #E6F1FB 50%, #EAE5FF 100%)',
+                background: 'linear-gradient(90deg, #EAE5FF 0%, #E8EEF8 50%, #EAE5FF 100%)',
                 backgroundSize: '200% 100%',
                 animation: `shimmer 1.4s ease-in-out ${i * 150}ms infinite`,
               }} />
@@ -176,18 +176,18 @@ export function SmartRepliesPanel({ finalMessages }) {
           }}>
             <div style={{
               width: '36px', height: '36px', borderRadius: '50%',
-              backgroundColor: '#E6F1FB',
+              backgroundColor: '#E8EEF8',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                stroke="#126C68" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                stroke="#163A6F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
               </svg>
             </div>
-            <p style={{ fontSize: '17px', fontWeight: '700', color: '#677D7E', margin: 0 }}>
+            <p style={{ fontSize: '17px', fontWeight: '700', color: '#61718A', margin: 0 }}>
               Ready to assist
             </p>
-            <p style={{ fontSize: '16px', color: '#677D7E', margin: 0, lineHeight: '1.5' }}>
+            <p style={{ fontSize: '16px', color: '#61718A', margin: 0, lineHeight: '1.5' }}>
               AI suggestions will appear here as the conversation progresses
             </p>
           </div>
@@ -209,7 +209,7 @@ export function SmartRepliesPanel({ finalMessages }) {
           width: '5px', height: '5px', borderRadius: '50%',
           backgroundColor: '#30914C', flexShrink: 0,
         }} />
-        <span style={{ fontSize: '15px', color: '#677D7E' }}>
+        <span style={{ fontSize: '15px', color: '#61718A' }}>
           Powered by AI Agent Assist · Knowledge Base grounded
         </span>
       </div>

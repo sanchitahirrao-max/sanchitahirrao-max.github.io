@@ -145,14 +145,14 @@ export function AudioCaptureButton({ captureStatus, captureError, onStart, onSto
         display: 'inline-flex', alignItems: 'center', gap: '6px',
         padding: '5px 12px', borderRadius: '6px',
         border: 'none',
-        background: disabled ? '#D5E3EF' : '#126C68',
+        background: disabled ? '#CCD8EA' : '#163A6F',
         color: '#FFFFFF',
         fontSize: '15px', fontWeight: '700',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.7 : 1,
         lineHeight: '1.4',
         transition: 'opacity .15s',
-        boxShadow: disabled ? 'none' : '0 2px 8px rgba(18,108,104,0.12)',
+        boxShadow: disabled ? 'none' : '0 2px 8px rgba(22,58,111,0.12)',
       }}
       onMouseEnter={e => { if (!disabled) e.currentTarget.style.opacity = '0.85' }}
       onMouseLeave={e => { if (!disabled) e.currentTarget.style.opacity = '1' }}

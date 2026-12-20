@@ -25,7 +25,7 @@ function ChatMessage({ msg }) {
       {!isUser && (
         <div style={{
           width: '28px', height: '28px', borderRadius: '50%', flexShrink: 0,
-          background: '#126C68',
+          background: '#163A6F',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           boxShadow: '0 1px 4px rgba(97,53,254,0.3)',
         }}>
@@ -36,22 +36,22 @@ function ChatMessage({ msg }) {
       <div style={{ maxWidth: '80%' }}>
         <div style={{
           fontSize: '10px', fontWeight: '700', marginBottom: '3px',
-          color: isUser ? '#126C68' : '#126C68',
+          color: isUser ? '#163A6F' : '#163A6F',
           textAlign: isUser ? 'right' : 'left',
           paddingLeft: '2px', paddingRight: '2px',
         }}>
           {isUser ? 'You' : 'AI Agent Assist'}
         </div>
         <div style={{
-          backgroundColor: isUser ? '#126C68' : '#FFFFFF',
-          color: isUser ? '#FFFFFF' : '#21383B',
+          backgroundColor: isUser ? '#163A6F' : '#FFFFFF',
+          color: isUser ? '#FFFFFF' : '#17243E',
           borderRadius: isUser ? '12px 2px 12px 12px' : '2px 12px 12px 12px',
           border: isUser ? 'none' : '1px solid #EAE5FF',
           padding: '10px 14px',
           fontSize: '14px', lineHeight: '1.6',
           boxShadow: '0 1px 4px rgba(34,54,73,0.08)',
           fontStyle: msg.loading ? 'italic' : 'normal',
-          color: msg.loading ? '#677D7E' : (isUser ? '#FFFFFF' : '#21383B'),
+          color: msg.loading ? '#61718A' : (isUser ? '#FFFFFF' : '#17243E'),
         }}>
           {msg.loading ? (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -144,18 +144,18 @@ export function ChatInput({ onAsk }) {
             <div style={{
               flex: 1, display: 'flex', flexDirection: 'column',
               alignItems: 'center', justifyContent: 'center', gap: '8px',
-              color: '#677D7E', textAlign: 'center',
+              color: '#61718A', textAlign: 'center',
             }}>
               <div style={{
                 width: '40px', height: '40px', borderRadius: '12px',
-                background: '#126C68',
+                background: '#163A6F',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 boxShadow: '0 3px 10px rgba(97,53,254,0.25)',
               }}>
                 <TandemIcon size={20} color="#FFFFFF" filled />
               </div>
-              <p style={{ fontSize: '14px', fontWeight: '700', color: '#677D7E', margin: 0 }}>Ask AI Agent Assist</p>
-              <p style={{ fontSize: '13px', color: '#677D7E', margin: 0, lineHeight: '1.5', maxWidth: '240px' }}>
+              <p style={{ fontSize: '14px', fontWeight: '700', color: '#61718A', margin: 0 }}>Ask AI Agent Assist</p>
+              <p style={{ fontSize: '13px', color: '#61718A', margin: 0, lineHeight: '1.5', maxWidth: '240px' }}>
                 Ask anything about Smart Replies, the Knowledge Base, or product support
               </p>
             </div>
@@ -178,8 +178,8 @@ export function ChatInput({ onAsk }) {
           style={{
             width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0,
             background: open
-              ? '#126C68'
-              : '#126C68',
+              ? '#163A6F'
+              : '#163A6F',
             border: 'none', cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: '0 2px 8px rgba(97,53,254,0.3)',
@@ -195,7 +195,7 @@ export function ChatInput({ onAsk }) {
         <div style={{
           flex: 1, display: 'flex', alignItems: 'center',
           backgroundColor: '#F4F2FF',
-          border: '1.5px solid #D5E3EF',
+          border: '1.5px solid #CCD8EA',
           borderRadius: '12px',
           padding: '0 12px',
           transition: 'border-color 0.15s',
@@ -207,13 +207,13 @@ export function ChatInput({ onAsk }) {
             value={text}
             onChange={e => setText(e.target.value)}
             onKeyDown={onKeyDown}
-            onFocus={e => { e.currentTarget.parentNode.style.borderColor = '#126C68'; setOpen(true) }}
-            onBlur={e => { e.currentTarget.parentNode.style.borderColor = '#D5E3EF' }}
+            onFocus={e => { e.currentTarget.parentNode.style.borderColor = '#163A6F'; setOpen(true) }}
+            onBlur={e => { e.currentTarget.parentNode.style.borderColor = '#CCD8EA' }}
             placeholder="Ask AI Agent Assist anything about the KB or Smart Replies…"
             style={{
               flex: 1, border: 'none', outline: 'none',
               backgroundColor: 'transparent',
-              fontSize: '15px', color: '#21383B',
+              fontSize: '15px', color: '#17243E',
               padding: '10px 0',
               lineHeight: '1.4',
             }}
@@ -226,10 +226,10 @@ export function ChatInput({ onAsk }) {
           disabled={!text.trim() || loading}
           style={{
             width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0,
-            backgroundColor: text.trim() && !loading ? '#126C68' : '#D5E3EF',
+            backgroundColor: text.trim() && !loading ? '#163A6F' : '#CCD8EA',
             border: 'none', cursor: text.trim() && !loading ? 'pointer' : 'not-allowed',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: text.trim() && !loading ? '#FFFFFF' : '#677D7E',
+            color: text.trim() && !loading ? '#FFFFFF' : '#61718A',
             transition: 'background 0.15s, transform 0.1s',
           }}
           onMouseEnter={e => { if (text.trim()) e.currentTarget.style.transform = 'scale(1.08)' }}

@@ -11,7 +11,7 @@ export function LanguageSelector({ value, onChange, disabled }) {
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-      <span style={{ fontSize: '14px', color: '#677D7E', fontWeight: '600', whiteSpace: 'nowrap' }}>
+      <span style={{ fontSize: '14px', color: '#61718A', fontWeight: '600', whiteSpace: 'nowrap' }}>
         Auto-Translate:
       </span>
       <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
@@ -29,17 +29,17 @@ export function LanguageSelector({ value, onChange, disabled }) {
             appearance: 'none', WebkitAppearance: 'none',
             paddingLeft: '26px', paddingRight: '22px', paddingTop: '3px', paddingBottom: '3px',
             fontSize: '14px', fontWeight: '600',
-            color: isOff ? '#677D7E' : '#21383B',
+            color: isOff ? '#61718A' : '#17243E',
             backgroundColor: '#FFFFFF',
-            border: '1px solid #D5E3EF',
+            border: '1px solid #CCD8EA',
             borderRadius: '3px',
             cursor: disabled ? 'not-allowed' : 'pointer',
             opacity: disabled ? 0.5 : 1,
             outline: 'none',
             fontFamily: 'inherit',
           }}
-          onFocus={e => { e.currentTarget.style.borderColor = '#126C68' }}
-          onBlur={e => { e.currentTarget.style.borderColor = '#D5E3EF' }}
+          onFocus={e => { e.currentTarget.style.borderColor = '#163A6F' }}
+          onBlur={e => { e.currentTarget.style.borderColor = '#CCD8EA' }}
         >
           {LANGUAGES.map(lang => (
             <option key={lang.code} value={lang.code}>
@@ -50,7 +50,7 @@ export function LanguageSelector({ value, onChange, disabled }) {
         <svg
           style={{ position: 'absolute', right: '6px', pointerEvents: 'none' }}
           width="10" height="10" viewBox="0 0 24 24" fill="none"
-          stroke="#677D7E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+          stroke="#61718A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
         >
           <polyline points="6 9 12 15 18 9"/>
         </svg>

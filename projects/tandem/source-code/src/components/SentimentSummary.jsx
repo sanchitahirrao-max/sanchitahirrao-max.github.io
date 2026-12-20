@@ -5,7 +5,7 @@ const SENTIMENT_ORDER = ['Delighted', 'Satisfied', 'Neutral', 'Frustrated', 'Ups
 const SENTIMENT_COLORS = {
   Delighted:  { bar: '#256F3A', bg: '#EBF5CB', text: '#256F3A', emoji: '😄' },
   Satisfied:  { bar: '#30914C', bg: '#F5FAE5', text: '#30914C', emoji: '🙂' },
-  Neutral:    { bar: '#677D7E', bg: '#E6F1FB', text: '#677D7E', emoji: '😐' },
+  Neutral:    { bar: '#61718A', bg: '#E8EEF8', text: '#61718A', emoji: '😐' },
   Frustrated: { bar: '#DD6100', bg: '#FFF8D6', text: '#B44F00', emoji: '😟' },
   Upset:      { bar: '#E90B0B', bg: '#FFEAF4', text: '#AA0808', emoji: '😠' },
 }
@@ -67,7 +67,7 @@ export function SentimentSummary({ messages }) {
     }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-        <span style={{ fontSize: '18px', fontWeight: '700', color: '#21383B' }}>
+        <span style={{ fontSize: '18px', fontWeight: '700', color: '#17243E' }}>
           Customer Sentiment
         </span>
         <span style={{
@@ -89,15 +89,15 @@ export function SentimentSummary({ messages }) {
           return (
             <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <span style={{ fontSize: '16px', width: '14px', textAlign: 'center', flexShrink: 0 }}>{c.emoji}</span>
-              <span style={{ fontSize: '16px', color: '#677D7E', width: '68px', flexShrink: 0 }}>{label}</span>
-              <div style={{ flex: 1, height: '8px', backgroundColor: '#E6F1FB', borderRadius: '4px', overflow: 'hidden' }}>
+              <span style={{ fontSize: '16px', color: '#61718A', width: '68px', flexShrink: 0 }}>{label}</span>
+              <div style={{ flex: 1, height: '8px', backgroundColor: '#E8EEF8', borderRadius: '4px', overflow: 'hidden' }}>
                 <div style={{
                   height: '100%', width: `${pct}%`,
                   backgroundColor: c.bar, borderRadius: '4px',
                   transition: 'width 0.5s ease',
                 }} />
               </div>
-              <span style={{ fontSize: '16px', color: '#677D7E', width: '16px', textAlign: 'right', flexShrink: 0 }}>
+              <span style={{ fontSize: '16px', color: '#61718A', width: '16px', textAlign: 'right', flexShrink: 0 }}>
                 {counts[label]}
               </span>
             </div>
@@ -108,7 +108,7 @@ export function SentimentSummary({ messages }) {
       {/* Sentiment timeline dots */}
       {timeline.length > 1 && (
         <div>
-          <p style={{ fontSize: '14px', color: '#677D7E', margin: '0 0 5px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <p style={{ fontSize: '14px', color: '#61718A', margin: '0 0 5px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Conversation Timeline
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '3px', flexWrap: 'wrap' }}>
@@ -122,7 +122,7 @@ export function SentimentSummary({ messages }) {
               )
             })}
             {timeline.length > 1 && (
-              <span style={{ fontSize: '16px', color: '#677D7E', marginLeft: '4px' }}>
+              <span style={{ fontSize: '16px', color: '#61718A', marginLeft: '4px' }}>
                 {total} messages analysed
               </span>
             )}

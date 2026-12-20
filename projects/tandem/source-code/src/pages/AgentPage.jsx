@@ -2,10 +2,10 @@ import { useState, useCallback, useRef } from 'react'
 import { useVoiceAgent } from '../hooks/useVoiceAgent'
 
 const STATE_CONFIG = {
-  idle:      { label: 'Ready',      dot: '#677D7E', pulse: false, ring: '#D5E3EF' },
-  starting:  { label: 'Starting…',  dot: '#126C68', pulse: true,  ring: '#D5E3EF' },
+  idle:      { label: 'Ready',      dot: '#61718A', pulse: false, ring: '#CCD8EA' },
+  starting:  { label: 'Starting…',  dot: '#163A6F', pulse: true,  ring: '#CCD8EA' },
   listening: { label: 'Listening',  dot: '#30914C', pulse: true,  ring: '#DBEDA1' },
-  thinking:  { label: 'Thinking…',  dot: '#126C68', pulse: true,  ring: '#ABC8E0' },
+  thinking:  { label: 'Thinking…',  dot: '#163A6F', pulse: true,  ring: '#B4C6E1' },
   speaking:  { label: 'Speaking',   dot: '#DD6100', pulse: true,  ring: '#FFEA84' },
   error:     { label: 'Error',      dot: '#E90B0B', pulse: false, ring: '#FFC1DF' },
 }
@@ -26,9 +26,9 @@ function Avatar({ state }) {
       {/* Avatar circle */}
       <div style={{
         width: '96px', height: '96px', borderRadius: '50%',
-        backgroundColor: '#126C68',
+        backgroundColor: '#163A6F',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        boxShadow: `0 0 0 4px #E6F1FB`,
+        boxShadow: `0 0 0 4px #E8EEF8`,
         position: 'relative',
       }}>
         <svg width="42" height="42" viewBox="0 0 24 24" fill="none"
@@ -55,7 +55,7 @@ function Transcript({ entries }) {
     <div style={{
       flex: 1, overflowY: 'auto', padding: '12px',
       display: 'flex', flexDirection: 'column', gap: '8px',
-      backgroundColor: '#E6F1FB',
+      backgroundColor: '#E8EEF8',
     }}>
       {entries.length === 0 ? (
         <div style={{
@@ -63,7 +63,7 @@ function Transcript({ entries }) {
           alignItems: 'center', justifyContent: 'center',
           minHeight: '100px', gap: '6px',
         }}>
-          <p style={{ fontSize: '13px', color: '#677D7E', textAlign: 'center' }}>
+          <p style={{ fontSize: '13px', color: '#61718A', textAlign: 'center' }}>
             Press Start to connect to AI Agent Assist
           </p>
         </div>
@@ -74,19 +74,19 @@ function Transcript({ entries }) {
             <div key={i} style={{ display: 'flex', justifyContent: isAgent ? 'flex-start' : 'flex-end' }}>
               <div style={{
                 maxWidth: '82%',
-                backgroundColor: isAgent ? '#E6F1FB' : '#E6F1FB',
+                backgroundColor: isAgent ? '#E8EEF8' : '#E8EEF8',
                 borderRadius: '8px',
                 padding: '8px 12px',
                 fontSize: '13px', lineHeight: '1.6',
-                color: '#21383B',
-                borderLeft:  isAgent ? '3px solid #126C68' : undefined,
-                borderRight: !isAgent ? '3px solid #126C68' : undefined,
+                color: '#17243E',
+                borderLeft:  isAgent ? '3px solid #163A6F' : undefined,
+                borderRight: !isAgent ? '3px solid #163A6F' : undefined,
                 boxShadow: '0 0 0.125rem 0 rgba(34,53,72,.1)',
                 fontStyle: e.partial ? 'italic' : 'normal',
                 opacity: e.partial ? 0.7 : 1,
               }}>
                 <div style={{ fontSize: '10px', fontWeight: '700', marginBottom: '3px',
-                  color: isAgent ? '#126C68' : '#126C68' }}>
+                  color: isAgent ? '#163A6F' : '#163A6F' }}>
                   {isAgent ? 'AI Agent Assist' : 'You'}
                 </div>
                 {e.text}
@@ -137,8 +137,8 @@ export default function AgentPage() {
   return (
     <div style={{
       display: 'flex', flexDirection: 'column', height: '100vh',
-      backgroundColor: '#E6F1FB', overflow: 'hidden',
-      fontFamily: "'Helvetica Neue', Arial, sans-serif",
+      backgroundColor: '#E8EEF8', overflow: 'hidden',
+      fontFamily: "Roboto, sans-serif",
     }}>
       <style>{`
         @keyframes ring-pulse {
@@ -155,7 +155,7 @@ export default function AgentPage() {
       <header style={{
         height: '52px', flexShrink: 0,
         backgroundColor: '#FFFFFF',
-        borderBottom: '1px solid #D5E3EF',
+        borderBottom: '1px solid #CCD8EA',
         boxShadow: '0 2px 2px 0 rgba(34,54,73,.05)',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '0 16px',
@@ -163,7 +163,7 @@ export default function AgentPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{
             width: '32px', height: '32px', borderRadius: '8px',
-            backgroundColor: '#126C68',
+            backgroundColor: '#163A6F',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -174,8 +174,8 @@ export default function AgentPage() {
             </svg>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
-            <span style={{ fontSize: '14px', fontWeight: '700', color: '#126C68' }}>AI Agent Assist</span>
-            <span style={{ fontSize: '11px', color: '#677D7E' }}>AI Voice Agent · Customer Support Workspace</span>
+            <span style={{ fontSize: '14px', fontWeight: '700', color: '#163A6F' }}>AI Agent Assist</span>
+            <span style={{ fontSize: '11px', color: '#61718A' }}>AI Voice Agent · Customer Support Workspace</span>
           </div>
         </div>
 
@@ -185,7 +185,7 @@ export default function AgentPage() {
           padding: '3px 10px', borderRadius: '999px',
           border: `1px solid ${sc.ring}`,
           backgroundColor: '#FFFFFF',
-          fontSize: '12px', color: '#677D7E',
+          fontSize: '12px', color: '#61718A',
         }}>
           <span style={{
             width: '7px', height: '7px', borderRadius: '50%',
@@ -200,7 +200,7 @@ export default function AgentPage() {
       <div style={{
         flexShrink: 0,
         backgroundColor: '#FFFFFF',
-        borderBottom: '1px solid #D5E3EF',
+        borderBottom: '1px solid #CCD8EA',
         padding: '20px 16px',
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px',
       }}>
@@ -212,7 +212,7 @@ export default function AgentPage() {
             {[0, 60, 120, 180, 240, 300, 360].map((delay, i) => (
               <span key={i} style={{
                 width: '3px', borderRadius: '2px',
-                backgroundColor: state === 'listening' ? '#30914C' : '#126C68',
+                backgroundColor: state === 'listening' ? '#30914C' : '#163A6F',
                 animation: `wave 1s ease-in-out ${delay}ms infinite`,
                 height: '100%',
               }} />
@@ -221,7 +221,7 @@ export default function AgentPage() {
         )}
 
         {/* CTA text */}
-        <p style={{ fontSize: '13px', color: '#677D7E', textAlign: 'center', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: '#61718A', textAlign: 'center', margin: 0 }}>
           {state === 'idle'      && 'Press Start to talk to AI Agent Assist'}
           {state === 'starting'  && 'Connecting…'}
           {state === 'listening' && 'Listening — speak now'}
@@ -236,7 +236,7 @@ export default function AgentPage() {
           style={{
             display: 'inline-flex', alignItems: 'center', gap: '8px',
             padding: '8px 28px', borderRadius: '8px',
-            backgroundColor: isActive ? '#FFEAF4' : '#126C68',
+            backgroundColor: isActive ? '#FFEAF4' : '#163A6F',
             border: `1px solid ${isActive ? '#FFC1DF' : '#4B22D4'}`,
             color: isActive ? '#AA0808' : '#FFFFFF',
             fontSize: '13px', fontWeight: '700', cursor: 'pointer',
@@ -246,7 +246,7 @@ export default function AgentPage() {
             e.currentTarget.style.backgroundColor = isActive ? '#FFD6E9' : '#4B22D4'
           }}
           onMouseLeave={e => {
-            e.currentTarget.style.backgroundColor = isActive ? '#FFEAF4' : '#126C68'
+            e.currentTarget.style.backgroundColor = isActive ? '#FFEAF4' : '#163A6F'
           }}
         >
           {isActive ? (

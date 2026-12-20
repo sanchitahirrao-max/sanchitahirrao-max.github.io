@@ -47,21 +47,21 @@ export default function KbPage() {
   }, [html, section])
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#E6F1FB' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#E8EEF8' }}>
 
       {/* Header */}
       <header style={{
         position: 'sticky', top: 0, zIndex: 10,
         height: '52px', flexShrink: 0,
         backgroundColor: '#FFFFFF',
-        borderBottom: '1px solid #D5E3EF',
+        borderBottom: '1px solid #CCD8EA',
         boxShadow: '0 2px 4px rgba(34,54,73,.06)',
         display: 'flex', alignItems: 'center', gap: '12px',
         padding: '0 24px',
       }}>
         <div style={{
           width: '32px', height: '32px', borderRadius: '8px',
-          backgroundColor: '#126C68', flexShrink: 0,
+          backgroundColor: '#163A6F', flexShrink: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -74,17 +74,17 @@ export default function KbPage() {
           </svg>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
-          <span style={{ fontSize: '14px', fontWeight: '700', color: '#126C68', lineHeight: 1.2 }}>
+          <span style={{ fontSize: '14px', fontWeight: '700', color: '#163A6F', lineHeight: 1.2 }}>
             AI Agent Assist Support Knowledge Base
           </span>
-          <span style={{ fontSize: '11px', color: '#677D7E' }}>support-guide.md</span>
+          <span style={{ fontSize: '11px', color: '#61718A' }}>support-guide.md</span>
         </div>
         {section && (
           <span style={{
             marginLeft: 'auto',
             fontSize: '11px', fontWeight: '600',
-            color: '#126C68', backgroundColor: '#E6F1FB',
-            border: '1px solid #D5E3EF',
+            color: '#163A6F', backgroundColor: '#E8EEF8',
+            border: '1px solid #CCD8EA',
             borderRadius: '4px', padding: '3px 10px',
             maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>
@@ -115,25 +115,25 @@ export default function KbPage() {
           <>
             <style>{`
               .kb-content h1 {
-                font-size: 20px; font-weight: 700; color: #126C68;
+                font-size: 20px; font-weight: 700; color: #163A6F;
                 margin: 32px 0 10px; padding-bottom: 6px;
-                border-bottom: 2px solid #D5E3EF;
+                border-bottom: 2px solid #CCD8EA;
               }
               .kb-content h2 {
-                font-size: 15px; font-weight: 700; color: #21383B;
+                font-size: 15px; font-weight: 700; color: #17243E;
                 margin: 22px 0 8px;
               }
               .kb-content p {
-                font-size: 14px; color: #21383B; line-height: 1.65;
+                font-size: 14px; color: #17243E; line-height: 1.65;
                 margin: 0 0 10px;
               }
               .kb-content strong { font-weight: 700; }
               .kb-content ul { margin: 0 0 10px; padding-left: 20px; }
-              .kb-content li { font-size: 14px; color: #21383B; line-height: 1.65; margin-bottom: 4px; }
+              .kb-content li { font-size: 14px; color: #17243E; line-height: 1.65; margin-bottom: 4px; }
 
               /* Highlight the cited section heading */
               .kb-highlight {
-                background: linear-gradient(90deg, #E6F1FB 0%, transparent 80%);
+                background: linear-gradient(90deg, #E8EEF8 0%, transparent 80%);
                 border-radius: 4px;
                 padding-left: 8px;
                 margin-left: -8px;
