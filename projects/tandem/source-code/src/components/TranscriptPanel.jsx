@@ -17,7 +17,7 @@ export function TranscriptPanel({ messages, callEnded }) {
     {messages.length === 0 ? <div className="tandem-welcome">
       <span className="tandem-welcome-mark"><TandemIcon size={42} /></span>
       <h2>Good conversations start with listening.</h2>
-      <p>Tandem keeps the conversation in focus and brings the right knowledge, replies, and next steps into reach.</p>
+      <p>AI Agent Assist keeps the conversation in focus and brings the right knowledge, replies, and next steps into reach.</p>
       <div className="tandem-welcome-features"><span>Live conversation</span><span>Grounded guidance</span><span>Less wrap-up work</span></div>
       <p className="tandem-welcome-hint">Choose <strong>Demo Call</strong> to explore a complete support conversation.</p>
     </div> : messages.map(message => <TranscriptMessage key={message.id} message={message} />)}

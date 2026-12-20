@@ -800,9 +800,9 @@ function SmartActionsTab({ finalMessages, allMessages, callEnded, caseStore, onR
 
   return <div className="tandem-assistance">
     {createdCase && <div className="tandem-case-confirmation" role="status"><strong>✓ Case created · {createdCase.caseId}</strong><span>{createdCase.subject}</span><button className="tandem-button" onClick={() => setCreatedCase(null)} aria-label="Dismiss case confirmation">Dismiss</button></div>}
-    <div className="tandem-shelf-heading"><div><p className="tandem-eyebrow">Tandem noticed</p><h2>{view ? ({ case: 'Keep a useful record', search: 'Find the full story', ask: 'Ask your support companion', summary: 'A thoughtful wrap-up' }[view]) : 'The next helpful step.'}</h2></div><span className="tandem-shelf-note">{isLoading ? 'Checking the conversation…' : 'Grounded in your support guide'}</span></div>
+    <div className="tandem-shelf-heading"><div><p className="tandem-eyebrow">AI Agent Assist noticed</p><h2>{view ? ({ case: 'Keep a useful record', search: 'Find the full story', ask: 'Ask your support companion', summary: 'A thoughtful wrap-up' }[view]) : 'The next helpful step.'}</h2></div><span className="tandem-shelf-note">{isLoading ? 'Checking the conversation…' : 'Grounded in your support guide'}</span></div>
     <nav className="tandem-tools" aria-label="Assistance tools">
-      {[{ label: 'Guidance', key: null }, { label: 'Create Case', key: 'case' }, { label: 'Search Cases', key: 'search' }, { label: 'Call Summary', key: 'summary' }, { label: 'Ask Tandem', key: 'ask' }].map(tool => <button key={tool.label} className={'tandem-button ' + (view === tool.key ? 'is-selected' : '')} aria-pressed={view === tool.key} onClick={() => setView(tool.key)}>{tool.label}</button>)}
+      {[{ label: 'Guidance', key: null }, { label: 'Create Case', key: 'case' }, { label: 'Search Cases', key: 'search' }, { label: 'Call Summary', key: 'summary' }, { label: 'Ask AI Agent Assist', key: 'ask' }].map(tool => <button key={tool.label} className={'tandem-button ' + (view === tool.key ? 'is-selected' : '')} aria-pressed={view === tool.key} onClick={() => setView(tool.key)}>{tool.label}</button>)}
     </nav>
     {view ? <div className="tandem-tool-view">{renderContent()}</div> : <>
       {isEmpty && <div className="tandem-guidance-empty"><TandemIcon size={30} /><div><h3>A helping hand, at the right moment.</h3><p>Replies, relevant articles, and suggested actions will appear here as the conversation unfolds.</p></div><a href="/kb.html" target="_blank" rel="noopener noreferrer">Explore the support guide ↗</a></div>}
@@ -1057,7 +1057,7 @@ function ChatBubble({ msg, reactive = false }) {
       )}
       <div style={{ maxWidth: '82%', display: 'flex', flexDirection: 'column', gap: '3px', alignItems: isUser ? 'flex-end' : 'flex-start' }}>
         {!isUser && (
-          <div style={{ fontSize: '15px', fontWeight: '700', color: '#126C68', paddingLeft: '3px' }}>Tandem</div>
+          <div style={{ fontSize: '15px', fontWeight: '700', color: '#126C68', paddingLeft: '3px' }}>AI Agent Assist</div>
         )}
         <div style={{
           backgroundColor: isUser ? '#126C68' : '#FFFFFF',
@@ -1192,12 +1192,12 @@ function AskTandemTab({ reactiveWelcome = false, caseStore = null, onOpenCase = 
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: '16px', padding: '15% 24px 24px', textAlign: 'center' }}>
               <TandemIcon size={64} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: '400px' }}>
-                <p style={{ fontSize: '18px', fontWeight: '700', color: '#21383B', margin: 0 }}>Hi, I'm Tandem, your AI sidekick for customer service.</p>
+                <p style={{ fontSize: '18px', fontWeight: '700', color: '#21383B', margin: 0 }}>Hi, I'm AI Agent Assist, your AI sidekick for customer service.</p>
                 <p style={{ fontSize: '16px', color: '#21383B', margin: 0, lineHeight: '1.6' }}>I'm here to help you find answers faster, handle customer conversations with confidence, and spend less time searching and more time helping customers shine.</p>
               </div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' }}>
                 {[
-                  { label: 'Ask Tandem',   icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path fillRule="evenodd" clipRule="evenodd" d="M2 5C2 3.34315 3.34315 2 5 2H19C20.6569 2 22 3.34315 22 5V15C22 16.6569 20.6569 18 19 18H7.41421L3.70711 21.7071C3.42111 21.9931 2.99099 22.0787 2.61732 21.9239C2.24364 21.7691 2 21.4045 2 21V5ZM5 4C4.44772 4 4 4.44772 4 5V18.5858L6.29289 16.2929C6.48043 16.1054 6.73478 16 7 16H19C19.5523 16 20 15.5523 20 15V5C20 4.44772 19.5523 4 19 4H5Z"/></svg> },
+                  { label: 'Ask AI Agent Assist',   icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path fillRule="evenodd" clipRule="evenodd" d="M2 5C2 3.34315 3.34315 2 5 2H19C20.6569 2 22 3.34315 22 5V15C22 16.6569 20.6569 18 19 18H7.41421L3.70711 21.7071C3.42111 21.9931 2.99099 22.0787 2.61732 21.9239C2.24364 21.7691 2 21.4045 2 21V5ZM5 4C4.44772 4 4 4.44772 4 5V18.5858L6.29289 16.2929C6.48043 16.1054 6.73478 16 7 16H19C19.5523 16 20 15.5523 20 15V5C20 4.44772 19.5523 4 19 4H5Z"/></svg> },
                   { label: 'Create Case', icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 5.14286C13 4.51168 12.5523 4 12 4C11.4477 4 11 4.51168 11 5.14286V11H5.14286C4.51168 11 4 11.4477 4 12C4 12.5523 4.51168 13 5.14286 13H11V18.8571C11 19.4883 11.4477 20 12 20C12.5523 20 13 19.4883 13 18.8571V13H18.8571C19.4883 13 20 12.5523 20 12C20 11.4477 19.4883 11 18.8571 11H13V5.14286Z"/></svg> },
                   { label: 'Case Lookup', icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path fillRule="evenodd" clipRule="evenodd" d="M10.8889 2C5.97969 2 2 5.97969 2 10.8889C2 15.7981 5.97969 19.7778 10.8889 19.7778C12.943 19.7778 14.8344 19.081 16.3396 17.911L20.1032 21.6746C20.5371 22.1085 21.2407 22.1085 21.6746 21.6746C22.1085 21.2407 22.1085 20.5371 21.6746 20.1032L17.911 16.3396C19.081 14.8344 19.7778 12.943 19.7778 10.8889C19.7778 5.97969 15.7981 2 10.8889 2ZM4.22223 10.8889C4.22223 7.207 7.207 4.22223 10.8889 4.22223C14.5708 4.22223 17.5556 7.207 17.5556 10.8889C17.5556 14.5708 14.5708 17.5556 10.8889 17.5556C7.207 17.5556 4.22223 14.5708 4.22223 10.8889Z"/></svg> },
                 ].map(f => (
@@ -1213,7 +1213,7 @@ function AskTandemTab({ reactiveWelcome = false, caseStore = null, onOpenCase = 
               <svg width="40" height="40" viewBox="0 0 24 24" fill="#126C68" xmlns="http://www.w3.org/2000/svg">
                 <path fillRule="evenodd" clipRule="evenodd" d="M2 5C2 3.34315 3.34315 2 5 2H19C20.6569 2 22 3.34315 22 5V15C22 16.6569 20.6569 18 19 18H7.41421L3.70711 21.7071C3.42111 21.9931 2.99099 22.0787 2.61732 21.9239C2.24364 21.7691 2 21.4045 2 21V5ZM7 8C6.44772 8 6 8.44772 6 9C6 9.55228 6.44772 10 7 10H17C17.5523 10 18 9.55228 18 9C18 8.44772 17.5523 8 17 8H7ZM6 13C6 12.4477 6.44772 12 7 12H13C13.5523 12 14 12.4477 14 13C14 13.5523 13.5523 14 13 14H7C6.44772 14 6 13.5523 6 13Z"/>
               </svg>
-              <p style={{ fontSize: '18px', fontWeight: '700', color: '#21383B', margin: 0, fontFamily: 'Arial, Helvetica, sans-serif' }}>Ask Tandem</p>
+              <p style={{ fontSize: '18px', fontWeight: '700', color: '#21383B', margin: 0, fontFamily: 'Arial, Helvetica, sans-serif' }}>Ask AI Agent Assist</p>
               <p style={{ fontSize: '16px', color: '#21383B', margin: 0, lineHeight: '1.6', maxWidth: '210px', fontFamily: 'Arial, Helvetica, sans-serif', textAlign: 'center' }}>
                 Ask me anything — from KB lookups to drafting replies, I've got you covered.
               </p>
@@ -1731,5 +1731,5 @@ function CasesTab({ caseStore }) {
 
 export function TandemPanel({ finalMessages, allMessages = [], callEnded = false, callContext = {}, onClearSuggestions }) {
   const caseStore = useCases(finalMessages)
-  return <section className="tandem-assist-shelf" id="assist-shelf" aria-label="Tandem contextual assistance"><SmartActionsTab finalMessages={finalMessages} allMessages={allMessages} callEnded={callEnded} caseStore={caseStore} callContext={callContext} onClearSuggestions={onClearSuggestions} /></section>
+  return <section className="tandem-assist-shelf" id="assist-shelf" aria-label="AI Agent Assist contextual assistance"><SmartActionsTab finalMessages={finalMessages} allMessages={allMessages} callEnded={callEnded} caseStore={caseStore} callContext={callContext} onClearSuggestions={onClearSuggestions} /></section>
 }

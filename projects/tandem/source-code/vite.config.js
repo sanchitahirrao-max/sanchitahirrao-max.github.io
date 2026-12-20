@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
               await handler(req, res)
             } catch { res.status(400).json({ error: 'Invalid summary request.' }) }
           })
-          // ── POST /api/ask  (Tandem KB keyword search) ─────────────────
+          // ── POST /api/ask  (AI Agent Assist KB keyword search) ─────────────────
           server.middlewares.use('/api/ask', async (req, res) => {
             res.setHeader('Access-Control-Allow-Origin', '*')
             if (req.method === 'OPTIONS') { res.writeHead(204).end(); return }

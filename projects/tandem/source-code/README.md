@@ -1,4 +1,4 @@
-# Tandem — Agent Assist · Portfolio Edition
+# AI Agent Assist · Portfolio Edition
 
 A standalone customer-support copilot prototype built with React and Vite. It demonstrates a transcript-first workspace with knowledge-grounded suggestions, sentiment indicators, case handling, and call summaries.
 
@@ -9,7 +9,7 @@ Requirements: Node.js 18 or newer.
     npm install
     npm run dev
 
-Open http://127.0.0.1:5178 and click **Demo Call**. A fictional delivery-support conversation plays in about ten seconds, with guidance on the left and the live transcript on the right. You can also type or paste a customer statement into the transcript panel and select **Analyze text** to generate guidance without starting a call. Use Guidance, Search Cases, Create Case, Call Summary, and Ask Tandem. Knowledge links open the bundled demo support guide.
+Open http://127.0.0.1:5178 and click **Demo Call**. A fictional delivery-support conversation plays in about ten seconds, with guidance on the left and the live transcript on the right. You can also type or paste a customer statement into the transcript panel and select **Analyze text** to generate guidance without starting a call. Use Guidance, Search Cases, Create Case, Call Summary, and Ask AI Agent Assist. Knowledge links open the bundled demo support guide.
 
     npm run build
 
@@ -28,4 +28,4 @@ This portfolio copy uses fictional organizations and system typography. No origi
 
 ## Design
 
-See DESIGN.md for the approved Tandem typography, colors, spacing, layout, and interaction guidelines.
+See DESIGN.md for the approved AI Agent Assist typography, colors, spacing, layout, and interaction guidelines.

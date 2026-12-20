@@ -1,10 +1,10 @@
-# Tandem UI guidelines
+# AI Agent Assist UI guidelines
 
-Tandem is a calm conversation workspace for customer support. Contextual assistance occupies the left side of a shared workspace, while the live transcript and manual text entry stay visible on the right. The columns stack into a single flow on smaller screens.
+AI Agent Assist is a calm conversation workspace for customer support. Contextual assistance occupies the left side of a shared workspace, while the live transcript and manual text entry stay visible on the right. The columns stack into a single flow on smaller screens.
 
 ## Brand
 
-Use **Tandem** without an AI suffix. The mark is two connected, rounded loops, suggesting a representative and their companion working together. Use a plain wordmark and avoid gradients, sparkle marks, and floating assistant launchers.
+Use the full **AI Agent Assist** name in customer-facing surfaces. The mark is two connected, rounded loops, suggesting a representative and their companion working together. Use a plain wordmark and avoid gradients, sparkle marks, and floating assistant launchers.
 
 ## Color
 

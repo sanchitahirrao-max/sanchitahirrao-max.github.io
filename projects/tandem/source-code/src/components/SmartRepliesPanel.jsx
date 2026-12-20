@@ -210,7 +210,7 @@ export function SmartRepliesPanel({ finalMessages }) {
           backgroundColor: '#30914C', flexShrink: 0,
         }} />
         <span style={{ fontSize: '15px', color: '#677D7E' }}>
-          Powered by Tandem · Knowledge Base grounded
+          Powered by AI Agent Assist · Knowledge Base grounded
         </span>
       </div>
     </div>

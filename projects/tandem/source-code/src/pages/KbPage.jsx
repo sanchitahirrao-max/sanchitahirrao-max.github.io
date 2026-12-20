@@ -75,7 +75,7 @@ export default function KbPage() {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
           <span style={{ fontSize: '14px', fontWeight: '700', color: '#126C68', lineHeight: 1.2 }}>
-            Tandem Support Knowledge Base
+            AI Agent Assist Support Knowledge Base
           </span>
           <span style={{ fontSize: '11px', color: '#677D7E' }}>support-guide.md</span>
         </div>

@@ -1,6 +1,6 @@
 /**
  * GET /api/kb
- * Returns the Tandem support knowledge base as rendered HTML.
+ * Returns the AI Agent Assist support knowledge base as rendered HTML.
  */
 import { readKnowledgeBaseHtml } from '../scripts/kb-reader.mjs'
 

@@ -2,7 +2,7 @@
 
 A public portfolio of five interactive product prototypes:
 
-- Tandem — completed working prototype
+- AI Agent Assist — completed working prototype
 - Playwright Test Automation Cockpit — completed working prototype
 - CareBee — design-phase interactive concept
 - Allo — completed working prototype

@@ -40,7 +40,7 @@ function ChatMessage({ msg }) {
           textAlign: isUser ? 'right' : 'left',
           paddingLeft: '2px', paddingRight: '2px',
         }}>
-          {isUser ? 'You' : 'Tandem'}
+          {isUser ? 'You' : 'AI Agent Assist'}
         </div>
         <div style={{
           backgroundColor: isUser ? '#126C68' : '#FFFFFF',
@@ -115,7 +115,7 @@ export function ChatInput({ onAsk }) {
       onAsk?.({ question: q, answer })
     } catch {
       setMessages(prev => prev.map(m => m.loading
-        ? { ...m, content: 'Could not reach Tandem. Check your connection.', loading: false }
+        ? { ...m, content: 'Could not reach AI Agent Assist. Check your connection.', loading: false }
         : m
       ))
     } finally {
@@ -154,7 +154,7 @@ export function ChatInput({ onAsk }) {
               }}>
                 <TandemIcon size={20} color="#FFFFFF" filled />
               </div>
-              <p style={{ fontSize: '14px', fontWeight: '700', color: '#677D7E', margin: 0 }}>Ask Tandem</p>
+              <p style={{ fontSize: '14px', fontWeight: '700', color: '#677D7E', margin: 0 }}>Ask AI Agent Assist</p>
               <p style={{ fontSize: '13px', color: '#677D7E', margin: 0, lineHeight: '1.5', maxWidth: '240px' }}>
                 Ask anything about Smart Replies, the Knowledge Base, or product support
               </p>
@@ -174,7 +174,7 @@ export function ChatInput({ onAsk }) {
         {/* Toggle button */}
         <button
           onClick={() => setOpen(o => !o)}
-          title={open ? 'Collapse chat' : 'Ask Tandem'}
+          title={open ? 'Collapse chat' : 'Ask AI Agent Assist'}
           style={{
             width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0,
             background: open
@@ -209,7 +209,7 @@ export function ChatInput({ onAsk }) {
             onKeyDown={onKeyDown}
             onFocus={e => { e.currentTarget.parentNode.style.borderColor = '#126C68'; setOpen(true) }}
             onBlur={e => { e.currentTarget.parentNode.style.borderColor = '#D5E3EF' }}
-            placeholder="Ask Tandem anything about the KB or Smart Replies…"
+            placeholder="Ask AI Agent Assist anything about the KB or Smart Replies…"
             style={{
               flex: 1, border: 'none', outline: 'none',
               backgroundColor: 'transparent',

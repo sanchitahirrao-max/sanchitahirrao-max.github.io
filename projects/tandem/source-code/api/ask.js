@@ -13,7 +13,7 @@ import { readKnowledgeBase } from '../scripts/kb-reader.mjs'
 const CONVERSATION_RULES = [
   {
     match: /^(hi|hello|hey|howdy|good\s*(morning|afternoon|evening|day))[!.,\s]*$/i,
-    reply: () => "Hello! I'm Tandem, your AI assistant. How can I help you today? You can ask me about Northstar Delivery delivery issues, case procedures, or anything from the knowledge base.",
+    reply: () => "Hello! I'm AI Agent Assist, your AI assistant. How can I help you today? You can ask me about Northstar Delivery delivery issues, case procedures, or anything from the knowledge base.",
   },
   {
     match: /\b(how are you|how are things|how('s| is) it going|you okay|you good)\b/i,
@@ -29,7 +29,7 @@ const CONVERSATION_RULES = [
   },
   {
     match: /\b(who are you|what are you|what('s| is) your name|introduce yourself)\b/i,
-    reply: () => "I'm Tandem — your AI sidekick for customer service. I can help you find answers from the Northstar Delivery knowledge base, look up cases, draft replies, and more. Just ask!",
+    reply: () => "I'm AI Agent Assist — your AI sidekick for customer service. I can help you find answers from the Northstar Delivery knowledge base, look up cases, draft replies, and more. Just ask!",
   },
   {
     match: /\b(what can you do|help me|how do you work|your capabilities|what do you know)\b/i,

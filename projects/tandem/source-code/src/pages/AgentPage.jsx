@@ -64,7 +64,7 @@ function Transcript({ entries }) {
           minHeight: '100px', gap: '6px',
         }}>
           <p style={{ fontSize: '13px', color: '#677D7E', textAlign: 'center' }}>
-            Press Start to connect to Tandem
+            Press Start to connect to AI Agent Assist
           </p>
         </div>
       ) : (
@@ -87,7 +87,7 @@ function Transcript({ entries }) {
               }}>
                 <div style={{ fontSize: '10px', fontWeight: '700', marginBottom: '3px',
                   color: isAgent ? '#126C68' : '#126C68' }}>
-                  {isAgent ? 'Tandem' : 'You'}
+                  {isAgent ? 'AI Agent Assist' : 'You'}
                 </div>
                 {e.text}
               </div>
@@ -174,7 +174,7 @@ export default function AgentPage() {
             </svg>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
-            <span style={{ fontSize: '14px', fontWeight: '700', color: '#126C68' }}>Tandem</span>
+            <span style={{ fontSize: '14px', fontWeight: '700', color: '#126C68' }}>AI Agent Assist</span>
             <span style={{ fontSize: '11px', color: '#677D7E' }}>AI Voice Agent · Customer Support Workspace</span>
           </div>
         </div>
@@ -222,11 +222,11 @@ export default function AgentPage() {
 
         {/* CTA text */}
         <p style={{ fontSize: '13px', color: '#677D7E', textAlign: 'center', margin: 0 }}>
-          {state === 'idle'      && 'Press Start to talk to Tandem'}
+          {state === 'idle'      && 'Press Start to talk to AI Agent Assist'}
           {state === 'starting'  && 'Connecting…'}
           {state === 'listening' && 'Listening — speak now'}
-          {state === 'thinking'  && 'Tandem is thinking…'}
-          {state === 'speaking'  && 'Tandem is speaking — you can interrupt at any time'}
+          {state === 'thinking'  && 'AI Agent Assist is thinking…'}
+          {state === 'speaking'  && 'AI Agent Assist is speaking — you can interrupt at any time'}
           {state === 'error'     && (error || 'Something went wrong')}
         </p>
 

@@ -229,7 +229,7 @@ const demoLines = [
   return (
     <div className="tandem-app">
       <header className="tandem-topbar">
-        <a className="tandem-brand" href="./" aria-label="Tandem home"><TandemIcon size={30} /><span>Tandem</span></a>
+        <a className="tandem-brand" href="./" aria-label="AI Agent Assist home"><TandemIcon size={30} /><span>AI Agent Assist</span></a>
         <nav aria-label="Workspace navigation">
           <a href="#conversation">Conversation</a>
           <a href="#assist-shelf">Assistance</a>
