@@ -547,6 +547,29 @@
       display: flex; align-items: center; justify-content: center;
     }
     .buddy-banner-arrow svg { width: 14px; height: 14px; color: var(--tile-green-ink); }
+
+    /* ── Mature demo summary ─────────────────────────────────────── */
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .summary-card {
+      background: var(--surface); border-radius: var(--r-lg);
+      box-shadow: var(--sh-card); padding: 13px 9px; text-align: center;
+    }
+    .summary-num { font-size: 19px; font-weight: 900; color: var(--ink); letter-spacing: -.02em; }
+    .summary-label { font-size: 9px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin-top: 3px; }
+    .activity-card {
+      background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--sh-card); padding: 16px;
+    }
+    .activity-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .activity-title { font-size:15px; font-weight:800; color:var(--ink); }
+    .activity-sub { font-size:11px; color:var(--ink-3); margin-top:2px; }
+    .activity-badge { background:var(--tile-green); color:var(--tile-green-ink); border-radius:var(--r-full); padding:5px 9px; font-size:10px; font-weight:800; }
+    .week-bars { height:72px; display:flex; align-items:flex-end; gap:9px; padding-top:4px; }
+    .day-bar { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; }
+    .day-bar i { display:block; width:100%; max-width:24px; border-radius:7px 7px 3px 3px; background:linear-gradient(#60b8e8,#238dcc); }
+    .day-bar span { font-size:9px; font-weight:700; color:var(--ink-3); }
+    .activity-foot { display:flex; justify-content:space-between; gap:10px; margin-top:12px; padding-top:11px; border-top:1px solid var(--divider); font-size:11px; color:var(--ink-2); }
   </style>
 </head>
 <body>
@@ -569,9 +592,9 @@
       <div class="greeting-name">Bonjour, Maria<span>.</span></div>
     </div>
     <div class="top-bar-right">
-      <div class="streak-badge" onclick="toast('🔥 7-day streak! Keep it up!')">
+      <div class="streak-badge" onclick="toast('🔥 30-day streak — demo mastery unlocked!')">
         <span class="streak-icon">🔥</span>
-        <span>7</span>
+        <span>30</span>
       </div>
       <button class="av-btn" aria-label="Profile" onclick="switchTab('profile')">
         <svg viewBox="0 0 22 22" fill="none">
@@ -589,22 +612,22 @@
     <div class="hero-row">
       <div class="continue-card" onclick="window.location.href = '05-scenario-detail.html'">
         <div>
-          <div class="cc-label">Continue Learning</div>
+          <div class="cc-label">Mastery Complete</div>
           <div class="cc-scenario-tag">👶 Daycare</div>
         </div>
         <div class="cc-title">French Daycare Pickup</div>
         <div class="cc-progress-wrap">
           <div class="cc-progress-bar">
-            <div class="cc-progress-fill" id="cc-fill" style="width:0%"></div>
+            <div class="cc-progress-fill" id="cc-fill" style="width:100%"></div>
           </div>
-          <div class="cc-progress-label" id="cc-label-txt">12 of 28 learned</div>
+          <div class="cc-progress-label" id="cc-label-txt">28 of 28 mastered</div>
         </div>
         <div class="cc-cta-row">
           <button class="cc-cta-btn">
-            Resume
+            Practice again
             <svg viewBox="0 0 14 14" fill="none"><path d="M3 7h8M8 4l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <span class="cc-card-count">16 left</span>
+          <span class="cc-card-count">4 levels complete</span>
         </div>
       </div>
 
@@ -615,12 +638,20 @@
             <circle class="ring-fill" id="ring-fill" cx="32" cy="32" r="27"/>
           </svg>
           <div class="ring-center">
-            <div class="ring-pct" id="ring-pct">0%</div>
+            <div class="ring-pct" id="ring-pct">100%</div>
             <div class="ring-label">Today</div>
           </div>
         </div>
-        <div class="goal-ring-title">3 of 10<br>cards</div>
+        <div class="goal-ring-title">10 of 10<br>today</div>
       </div>
+    </div>
+
+
+    <!-- ── Mature account summary ─────────────────────────────── -->
+    <div class="summary-strip" aria-label="Learning summary">
+      <div class="summary-card"><div class="summary-num">12</div><div class="summary-label">Scenarios</div></div>
+      <div class="summary-card"><div class="summary-num">286</div><div class="summary-label">Phrases mastered</div></div>
+      <div class="summary-card"><div class="summary-num">1,240</div><div class="summary-label">Total XP</div></div>
     </div>
 
     <!-- ── Buddy mode banner (contextual) ─────────────────────── -->
@@ -660,7 +691,7 @@
           </div>
           <div>
             <div class="q-tile-label">Daily Practice</div>
-            <div class="q-tile-sub" style="color:var(--tile-purple-ink)">7 cards due</div>
+            <div class="q-tile-sub" style="color:var(--tile-purple-ink)">5 cards ready</div>
           </div>
         </div>
 
@@ -691,29 +722,29 @@
           <div class="r-card c-blue" onclick="window.location.href='05-scenario-detail.html'">
             <div class="rc-emoji">👶</div>
             <div class="rc-title">Daycare Pickup</div>
-            <div class="rc-progress"><div class="rc-progress-fill" style="width:43%"></div></div>
-            <div class="rc-meta"><span>43% done</span><span>12 learned</span></div>
+            <div class="rc-progress"><div class="rc-progress-fill" style="width:100%"></div></div>
+            <div class="rc-meta"><span>Complete</span><span>28 mastered</span></div>
           </div>
 
           <div class="r-card c-yellow" onclick="window.location.href='05-scenario-detail.html'">
             <div class="rc-emoji">💼</div>
             <div class="rc-title">First Day at Work</div>
-            <div class="rc-progress"><div class="rc-progress-fill" style="width:80%"></div></div>
-            <div class="rc-meta"><span>80% done</span><span>20 learned</span></div>
+            <div class="rc-progress"><div class="rc-progress-fill" style="width:100%"></div></div>
+            <div class="rc-meta"><span>Complete</span><span>24 mastered</span></div>
           </div>
 
           <div class="r-card c-pink" onclick="window.location.href='05-scenario-detail.html'">
             <div class="rc-emoji">🏥</div>
             <div class="rc-title">Doctor Visit</div>
-            <div class="rc-progress"><div class="rc-progress-fill" style="width:10%"></div></div>
-            <div class="rc-meta"><span>Just started</span><span>3 learned</span></div>
+            <div class="rc-progress"><div class="rc-progress-fill" style="width:100%"></div></div>
+            <div class="rc-meta"><span>Complete</span><span>30 mastered</span></div>
           </div>
 
           <div class="r-card c-green" onclick="window.location.href='05-scenario-detail.html'">
             <div class="rc-emoji">🏠</div>
             <div class="rc-title">Neighbours</div>
-            <div class="rc-progress"><div class="rc-progress-fill" style="width:0%"></div></div>
-            <div class="rc-meta"><span>Not started</span><span>0 learned</span></div>
+            <div class="rc-progress"><div class="rc-progress-fill" style="width:100%"></div></div>
+            <div class="rc-meta"><span>Complete</span><span>22 mastered</span></div>
           </div>
 
         </div>
@@ -724,11 +755,30 @@
     <div class="achievement-banner" onclick="window.location.href='08-profile.html'">
       <div class="ach-icon-wrap">🎯</div>
       <div class="ach-body">
-        <div class="ach-label">New badge unlocked</div>
-        <div class="ach-title">Situation Ready</div>
-        <div class="ach-sub">You completed your first scenario!</div>
+        <div class="ach-label">Mastery milestone</div>
+        <div class="ach-title">All Levels Complete</div>
+        <div class="ach-sub">12 scenarios and 286 phrases mastered.</div>
       </div>
-      <div class="ach-xp">+50 XP</div>
+      <div class="ach-xp">1,240 XP</div>
+    </div>
+
+
+    <!-- ── Weekly learning activity ───────────────────────────── -->
+    <div class="activity-card">
+      <div class="activity-head">
+        <div><div class="activity-title">Weekly learning activity</div><div class="activity-sub">A complete week of practice</div></div>
+        <div class="activity-badge">Goal met ✓</div>
+      </div>
+      <div class="week-bars" aria-label="Practice activity for the last seven days">
+        <div class="day-bar"><i style="height:42px"></i><span>M</span></div>
+        <div class="day-bar"><i style="height:55px"></i><span>T</span></div>
+        <div class="day-bar"><i style="height:36px"></i><span>W</span></div>
+        <div class="day-bar"><i style="height:62px"></i><span>T</span></div>
+        <div class="day-bar"><i style="height:48px"></i><span>F</span></div>
+        <div class="day-bar"><i style="height:66px"></i><span>S</span></div>
+        <div class="day-bar"><i style="height:58px"></i><span>S</span></div>
+      </div>
+      <div class="activity-foot"><span>42 min practiced</span><span>64 phrases reviewed</span><span>96% accuracy</span></div>
     </div>
 
     <!-- ── Recommended scenarios ──────────────────────────────── -->
@@ -836,12 +886,12 @@
   window.addEventListener('load', () => {
     // Progress bar
     setTimeout(() => {
-      document.getElementById('cc-fill').style.width = '43%';
+      document.getElementById('cc-fill').style.width = '100%';
     }, 300);
 
-    // Goal ring (30% of 10 = 3 cards done)
+    // Goal ring (complete daily goal)
     setTimeout(() => {
-      const pct    = 30;
+      const pct    = 100;
       const circle = document.getElementById('ring-fill');
       const circ   = 2 * Math.PI * 27; // r=27
       circle.style.strokeDasharray  = circ;

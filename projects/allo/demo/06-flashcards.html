@@ -736,7 +736,7 @@
     </button>
     <div class="nav-center">
       <div class="nav-title">Flashcards</div>
-      <div class="nav-sub">👶 Daycare Pickup</div>
+      <div class="nav-sub">👶 Daycare Pickup · Mastered</div>
     </div>
     <button class="icon-btn" aria-label="Close" onclick="goBack()">
       <svg viewBox="0 0 18 18" fill="none"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -749,13 +749,13 @@
       <div class="prog-bar-fill" id="prog-bar"></div>
     </div>
     <div class="prog-meta">
-      <span id="card-counter">Card 1 of 5</span>
-      <span class="learned-count" id="learned-counter">0 learned</span>
+      <span id="card-counter">Card 1 of 12</span>
+      <span class="learned-count" id="learned-counter">12 learned</span>
     </div>
     <div class="filter-row">
-      <button class="f-pill active" id="fp-all"     onclick="setFilter('all')">All (5)</button>
+      <button class="f-pill active" id="fp-all"     onclick="setFilter('all')">All (12)</button>
       <button class="f-pill"        id="fp-review"  onclick="setFilter('review')">Review (0)</button>
-      <button class="f-pill"        id="fp-learned" onclick="setFilter('learned')">Learned (0)</button>
+      <button class="f-pill"        id="fp-learned" onclick="setFilter('learned')">Learned (12)</button>
     </div>
   </div>
 
@@ -854,7 +854,7 @@
       <div class="trophy-wrap">🏆</div>
       <div>
         <div class="completion-title">Session Complete!</div>
-        <div class="completion-sub" id="comp-sub">You went through all 5 cards.</div>
+        <div class="completion-sub" id="comp-sub">You went through all 12 cards.</div>
       </div>
       <div class="stats-grid">
         <div class="stat-tile stat-learned">
@@ -870,7 +870,7 @@
           <div class="stat-label">XP</div>
         </div>
       </div>
-      <div class="streak-msg">🔥 Day 8 streak — you're on a roll, Maria!</div>
+      <div class="streak-msg">🔥 Day 30 streak — mastery mode is active, Maria!</div>
       <div class="completion-btns">
         <button class="btn-again" onclick="restartSession()">Practice Again</button>
         <button class="btn-back-scenario" onclick="window.location.href = '05-scenario-detail.html'">Back to Scenario</button>
@@ -913,6 +913,13 @@ const CARDS = [
   { id:3, fr:'Manger',        en:'To eat',     pronun:'mon-zhay',        ex:'Est-ce qu\'il a bien mangé aujourd\'hui?',  trans:'Did he eat well today?',              diff:'Basic',        grad:'linear-gradient(145deg,#D97706,#B45309)', band:'linear-gradient(135deg,#D97706,#92400E)', glow:'rgba(217,119,6,0.20)' },
   { id:4, fr:'La sieste',     en:'The nap',    pronun:'la-syest',        ex:'A-t-elle fait sa sieste?',                 trans:'Did she have her nap?',               diff:'Intermediate', grad:'linear-gradient(145deg,#7C3AED,#6D28D9)', band:'linear-gradient(135deg,#7C3AED,#5B21B6)', glow:'rgba(124,58,237,0.20)' },
   { id:5, fr:'Les allergies', en:'Allergies',  pronun:'lay-zal-er-zhee', ex:'Mon enfant a des allergies aux arachides.', trans:'My child has peanut allergies.',     diff:'Intermediate', grad:'linear-gradient(145deg,#DB2777,#BE185D)', band:'linear-gradient(135deg,#DB2777,#9D174D)', glow:'rgba(219,39,119,0.20)' },
+  { id:6, fr:'Boire',          en:'To drink',   pronun:'bwar',            ex:'Est-ce qu\'elle a assez bu aujourd\'hui?',    trans:'Did she drink enough today?',          diff:'Basic',        grad:'linear-gradient(145deg,#0891B2,#0E7490)', band:'linear-gradient(135deg,#0891B2,#155E75)', glow:'rgba(8,145,178,0.20)' },
+  { id:7, fr:'La couche',      en:'The diaper', pronun:'la-koosh',        ex:'Pouvez-vous changer sa couche, s\'il vous plaît?', trans:'Could you change her diaper, please?', diff:'Intermediate', grad:'linear-gradient(145deg,#EA580C,#C2410C)', band:'linear-gradient(135deg,#EA580C,#9A3412)', glow:'rgba(234,88,12,0.20)' },
+  { id:8, fr:'Le doudou',      en:'Comfort toy',pronun:'luh-doo-doo',     ex:'Elle a besoin de son doudou pour dormir.', trans:'She needs her comfort toy to sleep.',    diff:'Québécois',    grad:'linear-gradient(145deg,#4F46E5,#4338CA)', band:'linear-gradient(135deg,#4F46E5,#3730A3)', glow:'rgba(79,70,229,0.20)' },
+  { id:9, fr:'Bien dormir',    en:'Sleep well', pronun:'byan-dor-meer',   ex:'Est-ce qu\'il a bien dormi pendant la sieste?', trans:'Did he sleep well during nap time?',  diff:'Intermediate', grad:'linear-gradient(145deg,#9333EA,#7E22CE)', band:'linear-gradient(135deg,#9333EA,#6B21A8)', glow:'rgba(147,51,234,0.20)' },
+  { id:10,fr:'À demain',       en:'See you tomorrow',pronun:'a-duh-man',  ex:'Merci beaucoup, à demain!',               trans:'Thank you very much, see you tomorrow!', diff:'Basic',      grad:'linear-gradient(145deg,#16A34A,#15803D)', band:'linear-gradient(135deg,#16A34A,#166534)', glow:'rgba(22,163,74,0.20)' },
+  { id:11,fr:'De la fièvre',   en:'A fever',    pronun:'duh-la-fee-evr', ex:'Il a un peu de fièvre ce matin.',          trans:'He has a slight fever this morning.',   diff:'Advanced',     grad:'linear-gradient(145deg,#DC2626,#B91C1C)', band:'linear-gradient(135deg,#DC2626,#991B1B)', glow:'rgba(220,38,38,0.20)' },
+  { id:12,fr:'Merci pour aujourd\'hui', en:'Thank you for today', pronun:'mehr-see-poor-oh-zhoor-dwee', ex:'Merci pour aujourd\'hui, elle a passé une belle journée.', trans:'Thank you for today, she had a lovely day.', diff:'Québécois', grad:'linear-gradient(145deg,#0284C7,#0369A1)', band:'linear-gradient(135deg,#0284C7,#075985)', glow:'rgba(2,132,199,0.20)' },
 ];
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -926,7 +933,7 @@ let isFlipped  = false;
 let filter     = 'all';
 let isAnimating = false;
 
-CARDS.forEach(c => { cardStates[c.id] = 'unseen'; favs[c.id] = false; });
+CARDS.forEach(c => { cardStates[c.id] = 'learned'; favs[c.id] = c.id <= 2; });
 
 /* ═══════════════════════════════════════════════════════════════════
    INIT
