@@ -253,9 +253,9 @@ const demoLines = [
           <section id="conversation" className="tandem-workspace-column tandem-conversation-section" aria-labelledby="transcript-heading">
             <div className="tandem-column-heading">
               <div><p className="tandem-eyebrow">Customer conversation</p><h2 id="transcript-heading">Live transcript</h2></div>
-              <span className="tandem-column-status"><span className={demoRunning || isCapturing ? 'live-dot is-live' : 'live-dot'} />{allMessages.length ? `${allMessages.length} turns` : 'Waiting'}</span>
+              <span className="tandem-column-status"><span className={demoRunning || isCapturing ? 'live-dot is-live' : 'live-dot'} />{allMessages.length ? `${allMessages.length} turns` : isCapturing ? 'Listening…' : 'Waiting'}</span>
             </div>
-            <TranscriptPanel messages={allMessagesWithTranslations} callEnded={callEnded} />
+            <TranscriptPanel messages={allMessagesWithTranslations} callEnded={callEnded} isListening={isCapturing} />
             <form className="tandem-manual-composer" onSubmit={submitManualText}>
               <label htmlFor="manual-customer-text">Type or paste what the customer said</label>
               <textarea

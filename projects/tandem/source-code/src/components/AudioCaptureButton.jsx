@@ -18,7 +18,8 @@ const PULSE_RING = {
 }
 
 export function AudioCaptureButton({ captureStatus, captureError, onStart, onStop, onAddCustomerAudio }) {
-  const isActive   = captureStatus === 'active-full' || captureStatus === 'active-mic-only'
+  const isBrowserMic = captureStatus === 'active-browser-mic'
+  const isActive   = captureStatus === 'active-full' || captureStatus === 'active-mic-only' || isBrowserMic
   const isMicOnly  = captureStatus === 'active-mic-only'
   const isStarting = captureStatus === 'starting'
   const isError    = captureStatus === 'error'
@@ -33,7 +34,7 @@ export function AudioCaptureButton({ captureStatus, captureError, onStart, onSto
             <span style={{ ...PULSE_RING, position: 'relative' }} />
           </span>
           <span style={{ fontSize: '18px', fontWeight: '700', color: '#AA0808' }}>
-            {isMicOnly ? 'Agent only' : 'Live'}
+            {isBrowserMic ? 'Microphone live' : isMicOnly ? 'Agent only' : 'Live'}
           </span>
         </span>
 

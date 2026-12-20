@@ -11,6 +11,8 @@ Requirements: Node.js 18 or newer.
 
 Open http://127.0.0.1:5178 and click **Demo Call**. A fictional delivery-support conversation plays in about ten seconds, with guidance on the left and the live transcript on the right. You can also type or paste a customer statement into the transcript panel and select **Analyze text** to generate guidance without starting a call. Use Guidance, Search Cases, Create Case, Call Summary, and Ask AI Agent Assist. Knowledge links open the bundled demo support guide.
 
+To transcribe your own voice, select **Activate Listen Mode**, allow microphone access in the browser, and begin speaking. Current Chrome or Edge versions use browser speech recognition and place interim and final results directly in the Live Transcript. The browser's site settings control which computer microphone is used.
+
     npm run build
 
 The production frontend is generated in dist/. API handlers are included for hosts that support Node serverless functions; a static file host alone cannot run those endpoints.

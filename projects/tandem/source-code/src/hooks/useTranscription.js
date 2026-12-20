@@ -4,6 +4,20 @@ const DG_URL = 'wss://api.deepgram.com/v1/listen'
 
 // Language code → Deepgram language tag
 const DG_LANG = { en: 'en-US', fr: 'fr', de: 'de' }
+const BROWSER_LANG = { en: 'en-US', fr: 'fr-FR', de: 'de-DE', off: 'en-US' }
+
+function browserRecognitionError(code) {
+  if (code === 'not-allowed' || code === 'service-not-allowed') {
+    return 'Microphone access was blocked. Allow microphone access in your browser site settings, then try again.'
+  }
+  if (code === 'audio-capture') {
+    return 'No working microphone was found. Check your browser audio input settings and try again.'
+  }
+  if (code === 'network') {
+    return 'Browser speech recognition could not connect. Check your internet connection and try again.'
+  }
+  return 'Browser speech recognition stopped unexpectedly. Please try again.'
+}
 
 function dgParams(language) {
   return new URLSearchParams({
@@ -133,10 +147,10 @@ function friendlyError(err) {
   const name = err?.name ?? ''
   const msg  = err?.message ?? ''
   if (!navigator.mediaDevices?.getUserMedia) {
-    return 'Microphone API not available. In Customer Support Workspace, switch the mashup to HTML type and add allow="microphone" to the iframe.'
+    return 'Microphone access is not available in this browser. Use a current version of Chrome or Edge and open the site over HTTPS.'
   }
   if (name === 'NotAllowedError' || msg.includes('Permission denied') || msg.includes('denied')) {
-    return 'Microphone access denied. In Customer Support Workspace, switch the mashup to HTML type and add allow="microphone" to the iframe.'
+    return 'Microphone access was blocked. Allow microphone access in your browser site settings, then try again.'
   }
   if (name === 'NotFoundError') {
     return 'No microphone found. Please connect a microphone and try again.'
@@ -156,15 +170,19 @@ export function useTranscription({ onTranscript, language = 'en' }) {
   const cleanupFnsRef = useRef([])
   const streamsRef    = useRef([])
   const dgKeyRef      = useRef(null)
+  const recognitionRef = useRef(null)
+  const shouldListenRef = useRef(false)
   const languageRef   = useRef(language)
   languageRef.current = language   // always current without re-creating callbacks
 
   const stopCapture = useCallback(() => {
+    shouldListenRef.current = false
     cleanupFnsRef.current.forEach(fn => fn())
     cleanupFnsRef.current = []
     streamsRef.current.forEach(s => s.getTracks().forEach(t => t.stop()))
     streamsRef.current = []
     dgKeyRef.current = null
+    recognitionRef.current = null
     setIsCapturing(false)
     setCaptureStatus('idle')
     setCaptureError(null)
@@ -178,6 +196,70 @@ export function useTranscription({ onTranscript, language = 'en' }) {
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw Object.assign(new Error('Microphone API unavailable'), { name: 'NotAllowedError' })
+      }
+
+      const BrowserRecognition = Reflect.get(window, 'SpeechRecognition') || Reflect.get(window, 'webkitSpeechRecognition')
+      if (BrowserRecognition) {
+        // Request the browser's microphone permission first so the user can select/allow
+        // the computer's configured audio input from the browser controls.
+        const permissionStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        })
+        permissionStream.getTracks().forEach(track => track.stop())
+
+        const recognition = new BrowserRecognition()
+        recognition.continuous = true
+        recognition.interimResults = true
+        recognition.maxAlternatives = 1
+        recognition.lang = BROWSER_LANG[languageRef.current] ?? 'en-US'
+
+        /** @type {string | null} */
+        let utteranceId = null
+        recognition.onresult = event => {
+          for (let index = event.resultIndex; index < event.results.length; index += 1) {
+            const result = event.results[index]
+            const text = result[0]?.transcript?.trim() ?? ''
+            if (!text) continue
+            if (!utteranceId) utteranceId = newUttId('agent')
+            onTranscript({
+              id: utteranceId,
+              text,
+              speaker: 'agent',
+              isFinal: result.isFinal,
+              timestamp: new Date().toISOString(),
+            })
+            if (result.isFinal) utteranceId = null
+          }
+        }
+        recognition.onerror = event => {
+          if (event.error === 'no-speech' || event.error === 'aborted') return
+          shouldListenRef.current = false
+          setIsCapturing(false)
+          setCaptureError(browserRecognitionError(event.error))
+          setCaptureStatus('error')
+        }
+        recognition.onend = () => {
+          if (!shouldListenRef.current) return
+          window.setTimeout(() => {
+            if (!shouldListenRef.current) return
+            try { recognition.start() } catch { /* already restarting */ }
+          }, 250)
+        }
+
+        shouldListenRef.current = true
+        recognitionRef.current = recognition
+        cleanupFnsRef.current.push(() => {
+          shouldListenRef.current = false
+          recognition.onend = null
+          recognition.onresult = null
+          recognition.onerror = null
+          try { recognition.abort() } catch { /* already stopped */ }
+        })
+        recognition.start()
+        setCustomerAudio(false)
+        setIsCapturing(true)
+        setCaptureStatus('active-browser-mic')
+        return
       }
 
       const tokenRes = await fetch('/api/token')
