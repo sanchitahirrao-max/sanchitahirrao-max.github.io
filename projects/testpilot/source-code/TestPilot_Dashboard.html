@@ -6515,7 +6515,7 @@ async function generateFromPwUpload() {
   btn.disabled = true;
   outEl.textContent = '⌛ Generating Playwright test from recording…';
   ['pw-download-btn','pw-run-test-btn','pw-save-lib-btn'].forEach(id => { const el=document.getElementById(id); if(el) el.disabled=true; });
-  const prompt = `You are an expert Playwright TypeScript test engineer for web applications Sales Cloud.
+  const prompt = `You are an expert Playwright TypeScript test engineer for modern business web applications.
 Convert the following Chrome Recorder JSON recording into a production-quality Playwright TypeScript test script.
 Requirements:
 - Import from @playwright/test
@@ -6665,7 +6665,7 @@ async function generateFromPwJira3() {
   btn.disabled = true; btn.style.opacity = '.5';
   outEl.textContent = '⌛ Generating Playwright test from Jira ticket…';
   ['pw-download-btn','pw-run-test-btn','pw-save-lib-btn'].forEach(id => { const el=document.getElementById(id); if(el) el.disabled=true; });
-  const prompt = `You are an expert Playwright TypeScript test engineer for web applications Sales Cloud.
+  const prompt = `You are an expert Playwright TypeScript test engineer for modern business web applications.
 Generate a production-quality Playwright TypeScript test script based on the following Jira ticket.
 Requirements:
 - Import from @playwright/test
