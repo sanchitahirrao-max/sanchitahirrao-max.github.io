@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TestPilot local proxy — run this, then open http://localhost:8080/TestPilot_Dashboard.html
+Playwright Test Automation Cockpit local proxy — run this, then open http://localhost:8080/TestPilot_Dashboard.html
 Proxies /jira-proxy/* → https://jira.example.com/* and adds CORS headers.
 Provides POST /api/generate → Anthropic Messages API.
 Provides /api/github/* → github.com API proxy for script sync.
@@ -115,7 +115,7 @@ class Handler(SimpleHTTPRequestHandler):
         ctx = ssl.create_default_context()
         req = urllib.request.Request(
             target,
-            headers={'Authorization': auth, 'Accept': 'application/json', 'User-Agent': 'TestPilot/1.0'}
+            headers={'Authorization': auth, 'Accept': 'application/json', 'User-Agent': 'Playwright Test Automation Cockpit/1.0'}
         )
         try:
             with urllib.request.urlopen(req, context=ctx) as r:
@@ -206,7 +206,7 @@ class Handler(SimpleHTTPRequestHandler):
         headers = {
             'Authorization': f'token {pat}',
             'Accept': 'application/vnd.github.v3+json',
-            'User-Agent': 'TestPilot/1.0',
+            'User-Agent': 'Playwright Test Automation Cockpit/1.0',
         }
         if body is not None:
             headers['Content-Type'] = 'application/json'
@@ -891,7 +891,7 @@ class Handler(SimpleHTTPRequestHandler):
             with open(spec_path, 'w') as f: f.write(code)
 
         now = __import__('datetime').datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        emit(f'── TestPilot · {spec_name} · {now} ──')
+        emit(f'── Playwright Test Automation Cockpit · {spec_name} · {now} ──')
 
         # ── Auto-login: run a headless login to capture session cookies ──
         storage_file = None
@@ -1291,7 +1291,7 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     httpd = ThreadingHTTPServer(('127.0.0.1', PORT), Handler)
-    print(f'\n  ✓ TestPilot proxy running')
+    print(f'\n  ✓ Playwright Test Automation Cockpit proxy running')
     print(f'  Open → http://localhost:{PORT}/TestPilot_Dashboard.html\n')
     try:
         httpd.serve_forever()

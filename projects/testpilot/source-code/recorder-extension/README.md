@@ -1,14 +1,14 @@
 # Browser Flow Recorder
 
-A Chrome extension that captures browser clicks, input changes, and selections for TestPilot. It supports standard Chrome Recorder step types and adds comboboxSelect steps for custom selection controls.
+A Chrome extension that captures browser clicks, input changes, and selections for Playwright Test Automation Cockpit. It supports standard Chrome Recorder step types and adds comboboxSelect steps for custom selection controls.
 
 ## Install and record
 
-1. Start TestPilot and open http://127.0.0.1:8088/demo-app.html.
+1. Start Playwright Test Automation Cockpit and open http://127.0.0.1:8088/demo-app.html.
 2. Open chrome://extensions, enable Developer mode, and choose Load unpacked. Select this recorder-extension folder.
 3. Pin the extension, open its popup, and choose Start recording.
 4. Complete a flow in the demo app, then choose Stop recording and Download JSON.
-5. Upload the downloaded recording in TestPilot to review or generate a test.
+5. Upload the downloaded recording in Playwright Test Automation Cockpit to review or generate a test.
 
 ## Site scope
 

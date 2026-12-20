@@ -1,4 +1,4 @@
-# TestPilot — Browser Test Cockpit · Portfolio Edition
+# Playwright Test Automation Cockpit — Browser Test Cockpit · Portfolio Edition
 
 A generic browser-test workbench with test generation, a test library, Playwright execution, streamed results, and optional AI-assisted failure analysis. The frontend is a standalone HTML application and the local backend uses Python's standard library.
 

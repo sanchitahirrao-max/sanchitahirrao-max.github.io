@@ -3,7 +3,7 @@
 A public portfolio of five interactive product prototypes:
 
 - Tandem — completed working prototype
-- TestPilot — completed working prototype
+- Playwright Test Automation Cockpit — completed working prototype
 - CareBee — design-phase interactive concept
 - Allo — completed working prototype
 - ToddlerTaps — completed working prototype
